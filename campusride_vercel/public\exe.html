@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Download CampusRide PC Apps (.exe)</title>
+
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2026-12-13-6" />
+  <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=2026-12-13-6" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png?v=logo-van-2026" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/tailwind.css?v=2026-12-13-5" />
+  <script>
+    if (localStorage.getItem('campusride-dark') === 'true') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <script id="cr-security-guard" src="/js/security-guard.js?v=2026-12-21-4"></script>
+  <link id="cr-leaflet-css" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
+  <script id="cr-leaflet-js" defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+
+    <!-- Top Bar: Brand Logo & Language / Theme Controls -->
+    <header class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-700 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/25 shrink-0">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6v6"></path><path d="M15 6v6"></path><path d="M2 12h19.6"></path>
+            <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 7.3 19.6 7 19 7H5c-.6 0-1.1.3-1.4.8L2.2 12.8c-.1.4-.2.8-.2 1.2 0 .4.1.8.2 1.2.3 1.1.8 2.8.8 2.8h3"></path>
+            <circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">CampusRide</div>
+          <div id="exe-brand-sub" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Official Windows PC App Downloads</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select id="exe-lang-select" class="text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 outline-none cursor-pointer shadow-sm">
+          <option value="en">EN</option>
+          <option value="mr">मराठी</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+        <button type="button" id="exe-dark-btn" class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm shadow-sm cursor-pointer" title="Toggle Dark Mode">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-5">
+        <img src="/assets/icon-192.png?v=logo-van-2026" alt="CampusRide Logo" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 p-1.5 border border-white/20 shadow-lg shrink-0" />
+        <div class="space-y-1.5">
+          <span id="exe-hero-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-blue-100">
+            💻 Windows PC App (.exe)
+          </span>
+          <h1 id="exe-hero-title" class="text-2xl sm:text-3xl font-black tracking-tight">Download CampusRide for Windows</h1>
+          <p id="exe-hero-desc" class="text-xs sm:text-sm text-blue-100/90 max-w-2xl leading-relaxed">
+            Select your role below to download the lightweight Windows .exe app and run CampusRide directly in its own desktop window.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Role EXE Download Cards (Parent, Driver, Gate Staff) -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <!-- 1. Parent EXE -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-indigo-200 dark:border-indigo-900/60 p-5 shadow-sm hover:shadow-lg transition flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-2xl">
+              👨‍👩‍👧
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-mono font-bold border border-indigo-200/70 dark:border-indigo-800/50">
+              143 KB
+            </span>
+          </div>
+          <div>
+            <h2 id="exe-parent-title" class="text-lg font-black text-slate-900 dark:text-white">Parent Desktop App</h2>
+            <p id="exe-parent-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              Monitor live child pickup &amp; drop alerts, campus gate entry/exit updates, and desktop notifications.
+            </p>
+          </div>
+          <ul id="exe-parent-list" class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 font-medium">
+            <li>✓ Auto-creates &ldquo;CampusRide Parent&rdquo; Desktop icon</li>
+            <li>✓ Appears in Start Menu &amp; Installed Apps</li>
+            <li>✓ Instant Home &amp; School alerts</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <a href="/downloads/CampusRide-Parent-Setup.exe" download="CampusRide-Parent-Setup.exe" class="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-black text-sm text-center shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition no-underline">
+            <span class="exe-dl-btn-label" data-role="parent">Install Parent App</span>
+          </a>
+          <a href="/downloads/CampusRide-Parent-Setup.zip" download="CampusRide-Parent-Setup.zip" class="block text-center text-[11px] font-semibold text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 no-underline">
+            📦 Download .zip (for WhatsApp / Email share)
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. Driver EXE -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-200 dark:border-amber-900/60 p-5 shadow-sm hover:shadow-lg transition flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl">
+              🚌
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-[11px] font-mono font-bold border border-amber-200/70 dark:border-amber-800/50">
+              145 KB
+            </span>
+          </div>
+          <div>
+            <h2 id="exe-driver-title" class="text-lg font-black text-slate-900 dark:text-white">Driver Desktop App</h2>
+            <p id="exe-driver-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              Morning &amp; Afternoon student pickup/drop tracker, 1-tap bulk controls, and vehicle Gate Pass QR.
+            </p>
+          </div>
+          <ul id="exe-driver-list" class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 font-medium">
+            <li>✓ Auto-creates &ldquo;CampusRide Driver&rdquo; Desktop icon</li>
+            <li>✓ Appears in Start Menu &amp; Installed Apps</li>
+            <li>✓ Morning &amp; Afternoon trip controls</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <a href="/downloads/CampusRide-Driver-Setup.exe" download="CampusRide-Driver-Setup.exe" class="w-full py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-black text-sm text-center shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition no-underline">
+            <span class="exe-dl-btn-label" data-role="driver">Install Driver App</span>
+          </a>
+          <a href="/downloads/CampusRide-Driver-Setup.zip" download="CampusRide-Driver-Setup.zip" class="block text-center text-[11px] font-semibold text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 no-underline">
+            📦 Download .zip (for WhatsApp / Email share)
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. Staff EXE -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-200 dark:border-emerald-900/60 p-5 shadow-sm hover:shadow-lg transition flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl">
+              👔
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono font-bold border border-emerald-200/70 dark:border-emerald-800/50">
+              142 KB
+            </span>
+          </div>
+          <div>
+            <h2 id="exe-staff-title" class="text-lg font-black text-slate-900 dark:text-white">Gate Staff Desktop App</h2>
+            <p id="exe-staff-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              Scan Driver &amp; Staff QR passes with your webcam, view daily logs, and check campus vehicle directory.
+            </p>
+          </div>
+          <ul id="exe-staff-list" class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 font-medium">
+            <li>✓ Auto-creates &ldquo;CampusRide Staff&rdquo; Desktop icon</li>
+            <li>✓ Appears in Start Menu &amp; Installed Apps</li>
+            <li>✓ Webcam QR Entry &amp; Exit scan</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <a href="/downloads/CampusRide-Staff-Setup.exe" download="CampusRide-Staff-Setup.exe" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-black text-sm text-center shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition no-underline">
+            <span class="exe-dl-btn-label" data-role="staff">Install Staff App</span>
+          </a>
+          <a href="/downloads/CampusRide-Staff-Setup.zip" download="CampusRide-Staff-Setup.zip" class="block text-center text-[11px] font-semibold text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 no-underline">
+            📦 Download .zip (for WhatsApp / Email share)
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Windows SmartScreen Warning Help (Prominent Guide Below Files) -->
+    <section class="rounded-3xl bg-amber-50/90 dark:bg-amber-950/25 border-2 border-amber-300 dark:border-amber-800/70 p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-2xl shrink-0 shadow-sm">
+          🛡️
+        </div>
+        <div class="space-y-1">
+          <h3 id="exe-smart-title" class="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+            Seeing &ldquo;Windows protected your PC&rdquo; Warning?
+          </h3>
+          <p id="exe-smart-desc" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Some Windows PCs show a blue protection popup on newly launched apps. CampusRide is completely safe &mdash; open it in 2 quick clicks:
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/60 p-4 flex items-start gap-3 shadow-xs">
+          <span class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div id="exe-smart-step1" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            Click <b>&ldquo;More info&rdquo;</b> (or <b>&ldquo;Learn more&rdquo;</b>) on the blue Windows SmartScreen warning box.
+          </div>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/60 p-4 flex items-start gap-3 shadow-xs">
+          <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <div id="exe-smart-step2" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            A new <b>&ldquo;Run anyway&rdquo;</b> button will appear at the bottom &mdash; click <b>&ldquo;Run anyway&rdquo;</b> to launch the app.
+          </div>
+        </div>
+      </div>
+
+      <p id="exe-smart-note" class="text-[11px] sm:text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+        <span>✅</span>
+        <span>You only need to do this once &mdash; Windows remembers your choice next time.</span>
+      </p>
+    </section>
+
+    <!-- Step-by-Step Windows Run Instructions -->
+    <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex items-center gap-2.5 pb-2 border-b border-slate-100 dark:border-slate-800">
+        <span class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg">🖥️</span>
+        <div>
+          <h3 id="exe-guide-title" class="text-base font-black text-slate-900 dark:text-white">How to Run the .exe on Windows PC</h3>
+          <p id="exe-guide-sub" class="text-xs text-slate-500 dark:text-slate-400">Works on Windows 10 and Windows 11 with zero extra setup</p>
+        </div>
+      </div>
+
+      <ol id="exe-steps-list" class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div><b>Download your role installer:</b> Click <b>Install Parent App</b>, <b>Install Driver App</b>, or <b>Install Staff App</b> above. If Chrome/Edge shows a download notice, choose <b>Keep</b>.</div>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <div><b>Run it from anywhere:</b> Open the downloaded setup file right from your <b>Downloads</b> folder (or wherever you saved it) &mdash; it automatically installs CampusRide to your PC, registers it in <b>Installed Apps</b> &amp; <b>Start Menu</b>, and creates a clean <b>Desktop shortcut</b> (no <code>.exe</code> in the name!).</div>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <div><b>If Windows SmartScreen appears:</b> Click <b>More info</b> &rarr; <b>Run anyway</b> once. Windows will remember your choice on future launches.</div>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+          <div><b>Launch Like Any PC App:</b> Search <b>CampusRide</b> in Windows Search or double-click the icon on your Desktop.</div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Bottom Link -->
+    <footer class="text-center pt-1 pb-4">
+      <a href="/" id="exe-back-browser-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition no-underline">
+        <span>â†</span>
+        <span id="exe-back-text">Continue in Web Browser</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      const darkBtn = document.getElementById('exe-dark-btn');
+      const syncDarkIcon = () => {
+        darkBtn.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+      };
+      syncDarkIcon();
+      darkBtn.onclick = () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('campusride-dark', isDark ? 'true' : 'false');
+        syncDarkIcon();
+      };
+
+      const COPY = {
+        mr: {
+          brandSub: 'अधिकृत विंडोज PC अॅप डाउनलोड्स',
+          heroBadge: '💻 विंडोज PC अॅप (.exe)',
+          heroTitle: 'विंडोजसाठी कॅम्पसराईड डाउनलोड करा',
+          heroDesc: 'स्वतंत्र डेस्कटॉप विंडोमध्ये कॅम्पसराईड वापरण्यासाठी खालील तुमची भूमिका निवडून .exe फाईल डाउनलोड करा.',
+          parentTitle: 'पालक डेस्कटॉप अॅप (Parent)',
+          parentDesc: 'मुलांचे पिकअप व ड्रॉप अलर्ट, कॅम्पस गेट प्रवेश/निर्गमन नोंदी आणि डेस्कटॉप सूचना पहा.',
+          parentList: ['✓ डेस्कटॉपवर आपोआप “CampusRide Parent” आयकॉन तयार होतो', '✓ Start Menu आणि Installed Apps मध्ये दिसते', '✓ घर व शाळेचे त्वरित अपडेट'],
+          parentBtn: 'पालक अॅप इन्स्टॉल करा',
+          driverTitle: 'चालक डेस्कटॉप अॅप (Driver)',
+          driverDesc: 'सकाळ व दुपारचे विद्यार्थी पिकअप/ड्रॉप, १-टॅप बटणे आणि डिजिटल गेट QR पास.',
+          driverList: ['✓ डेस्कटॉपवर आपोआप “CampusRide Driver” आयकॉन तयार होतो', '✓ Start Menu आणि Installed Apps मध्ये दिसते', '✓ सकाळ व दुपारचे ट्रिप पर्याय'],
+          driverBtn: 'चालक अॅप इन्स्टॉल करा',
+          staffTitle: 'गेट कर्मचारी डेस्कटॉप अॅप (Staff)',
+          staffDesc: 'वेबकॅमद्वारे चालक व कर्मचारी QR पास स्कॅन करा, दैनिक नोंदी आणि निर्देशिका पहा.',
+          staffList: ['✓ डेस्कटॉपवर आपोआप “CampusRide Staff” आयकॉन तयार होतो', '✓ Start Menu आणि Installed Apps मध्ये दिसते', '✓ वेबकॅम QR प्रवेश/निर्गमन स्कॅन'],
+          staffBtn: 'कर्मचारी अॅप इन्स्टॉल करा',
+          guideTitle: 'विंडोज PC वर अॅप कसे इन्स्टॉल करावे',
+          guideSub: 'कोणत्याही अतिरिक्त सेटअपशिवाय Windows 10 आणि 11 वर चालते',
+          smartTitle: '“Windows protected your PC” चेतावणी दिसत आहे का?',
+          smartDesc: 'काही विंडोज PC वर नवीन अॅप्स उघडताना निळी सुरक्षा चेतावणी दिसते. CampusRide अॅप सुरक्षित आहे — उघडण्यासाठी फक्त २ क्लिक करा:',
+          smartStep1: 'निळ्या Windows चेतावणीवर असलेल्या <b>“More info”</b> (किंवा <b>“Learn more”</b>) वर क्लिक करा.',
+          smartStep2: 'खाली <b>“Run anyway”</b> हे नवीन बटण दिसेल — अॅप सुरू करण्यासाठी <b>“Run anyway”</b> वर क्लिक करा.',
+          smartNote: 'हे फक्त पहिल्यांदाच करावे लागते — पुढच्या वेळी अॅप थेट उघडते.',
+          steps: [
+            '<b>तुमच्या भूमिकेचा सेटअप डाउनलोड करा:</b> वरून <b>पालक</b>, <b>चालक</b> किंवा <b>कर्मचारी</b> बटणावर क्लिक करा. Chrome/Edge ने विचारल्यास <b>Keep</b> निवडा.',
+            '<b>कुठूनही फाईल उघडा:</b> डाउनलोड केलेली फाईल <b>Downloads</b> (किंवा जिथे सेव्ह केली असेल तिथून) एकदा उघडा — अॅप आपोआप <b>Installed Apps</b>, <b>Start Menu</b> आणि <b>Desktop</b> वर (<code>.exe</code> शिवाय) इन्स्टॉल होते!',
+            '<b>Windows SmartScreen दिसल्यास:</b> एकदा <b>More info</b> → <b>Run anyway</b> वर क्लिक करा.',
+            '<b>इतर अॅप्सप्रमाणे वापरा:</b> Windows Search मध्ये <b>CampusRide</b> शोधा किंवा डेस्कटॉपवरील आयकॉनवर डबल-क्लिक करा.'
+          ],
+          backText: 'वेब ब्राउझरमध्ये सुरू ठेवा'
+        },
+        hi: {
+          brandSub: 'आधिकारिक विंडोज़ PC ऐप डाउनलोड',
+          heroBadge: '💻 विंडोज़ PC ऐप (.exe)',
+          heroTitle: 'विंडोज़ के लिए कैम्पसराइड डाउनलोड करें',
+          heroDesc: 'अलग डेस्कटॉप विंडो में कैम्पसराइड चलाने के लिए नीचे अपनी भूमिका चुनकर .exe फ़ाइल डाउनलोड करें।',
+          parentTitle: 'अभिभावक डेस्कटॉप ऐप (Parent)',
+          parentDesc: 'बच्चे के पिकअप व ड्रॉप अलर्ट, गेट प्रवेश/निकास अपडेट और डेस्कटॉप सूचनाएं देखें।',
+          parentList: ['✓ डेस्कटॉप पर अपने-आप “CampusRide Parent” आइकन बनता है', '✓ Start Menu और Installed Apps में दिखता है', '✓ घर और स्कूल के तुरंत अपडेट'],
+          parentBtn: 'अभिभावक ऐप इंस्टॉल करें',
+          driverTitle: 'ड्राइवर डेस्कटॉप ऐप (Driver)',
+          driverDesc: 'सुबह व दोपहर छात्र पिकअप/ड्रॉप ट्रैकर, 1-टैप विकल्प और डिजिटल गेट QR पास।',
+          driverList: ['✓ डेस्कटॉप पर अपने-आप “CampusRide Driver” आइकन बनता है', '✓ Start Menu और Installed Apps में दिखता है', '✓ सुबह व दोपहर ट्रिप नियंत्रण'],
+          driverBtn: 'ड्राइवर ऐप इंस्टॉल करें',
+          staffTitle: 'गेट कर्मचारी डेस्कटॉप ऐप (Staff)',
+          staffDesc: 'वेबकैम से ड्राइवर व कर्मचारी QR पास स्कैन करें, दैनिक लॉग और निर्देशिका देखें।',
+          staffList: ['✓ डेस्कटॉप पर अपने-आप “CampusRide Staff” आइकन बनता है', '✓ Start Menu और Installed Apps में दिखता है', '✓ वेबकैम QR प्रवेश/निकास स्कैन'],
+          staffBtn: 'कर्मचारी ऐप इंस्टॉल करें',
+          guideTitle: 'विंडोज़ PC पर ऐप कैसे इंस्टॉल करें',
+          guideSub: 'बिना किसी अतिरिक्त सेटअप के Windows 10 और 11 पर चलता है',
+          smartTitle: '“Windows protected your PC” चेतावनी दिख रही है?',
+          smartDesc: 'कुछ विंडोज़ PC पर नया ऐप खोलने पर नीली सुरक्षा चेतावनी आती है। CampusRide ऐप सुरक्षित है — खोलने के लिए 2 आसान क्लिक करें:',
+          smartStep1: 'नीली Windows चेतावनी पर दिख रहे <b>“More info”</b> (या <b>“Learn more”</b>) पर क्लिक करें।',
+          smartStep2: 'नीचे एक नया <b>“Run anyway”</b> बटन आ जाएगा — ऐप खोलने के लिए <b>“Run anyway”</b> पर क्लिक करें।',
+          smartNote: 'यह सिर्फ़ पहली बार करना होता है — अगली बार ऐप सीधे खुल जाएगा।',
+          steps: [
+            '<b>अपनी भूमिका का सेटअप डाउनलोड करें:</b> ऊपर से <b>अभिभावक</b>, <b>ड्राइवर</b> या <b>कर्मचारी</b> बटन दबाएं। Chrome/Edge पूछने पर <b>Keep</b> चुनें।',
+            '<b>कहीं से भी फ़ाइल खोलें:</b> डाउनलोड की गई फ़ाइल को <b>Downloads</b> (या जहाँ भी सेव किया हो) से एक बार चलाएं — ऐप अपने-आप <b>Installed Apps</b>, <b>Start Menu</b> और <b>Desktop</b> पर (बिना <code>.exe</code> नाम के) इंस्टॉल हो जाएगा!',
+            '<b>Windows SmartScreen दिखने पर:</b> एक बार <b>More info</b> → <b>Run anyway</b> पर क्लिक करें।',
+            '<b>सामान्य PC ऐप की तरह चलाएं:</b> Windows Search में <b>CampusRide</b> खोजें या डेस्कटॉप आइकन पर डबल-क्लिक करें।'
+          ],
+          backText: 'वेब ब्राउज़र में जारी रखें'
+        }
+      };
+
+      const defaultEn = {
+        brandSub: document.getElementById('exe-brand-sub').textContent,
+        heroBadge: document.getElementById('exe-hero-badge').textContent,
+        heroTitle: document.getElementById('exe-hero-title').textContent,
+        heroDesc: document.getElementById('exe-hero-desc').textContent,
+        parentTitle: document.getElementById('exe-parent-title').textContent,
+        parentDesc: document.getElementById('exe-parent-desc').textContent,
+        parentList: Array.from(document.querySelectorAll('#exe-parent-list li')).map(li => li.textContent),
+        parentBtn: document.querySelector('.exe-dl-btn-label[data-role="parent"]').textContent,
+        driverTitle: document.getElementById('exe-driver-title').textContent,
+        driverDesc: document.getElementById('exe-driver-desc').textContent,
+        driverList: Array.from(document.querySelectorAll('#exe-driver-list li')).map(li => li.textContent),
+        driverBtn: document.querySelector('.exe-dl-btn-label[data-role="driver"]').textContent,
+        staffTitle: document.getElementById('exe-staff-title').textContent,
+        staffDesc: document.getElementById('exe-staff-desc').textContent,
+        staffList: Array.from(document.querySelectorAll('#exe-staff-list li')).map(li => li.textContent),
+        staffBtn: document.querySelector('.exe-dl-btn-label[data-role="staff"]').textContent,
+        guideTitle: document.getElementById('exe-guide-title').textContent,
+        guideSub: document.getElementById('exe-guide-sub').textContent,
+        smartTitle: document.getElementById('exe-smart-title').textContent,
+        smartDesc: document.getElementById('exe-smart-desc').textContent,
+        smartStep1: document.getElementById('exe-smart-step1').innerHTML,
+        smartStep2: document.getElementById('exe-smart-step2').innerHTML,
+        smartNote: document.querySelector('#exe-smart-note span:last-child').textContent,
+        steps: Array.from(document.querySelectorAll('#exe-steps-list li > div')).map(d => d.innerHTML),
+        backText: document.getElementById('exe-back-text').textContent
+      };
+
+      function applyLang(lang) {
+        const c = COPY[lang] || defaultEn;
+        document.getElementById('exe-brand-sub').textContent = c.brandSub;
+        document.getElementById('exe-hero-badge').textContent = c.heroBadge;
+        document.getElementById('exe-hero-title').textContent = c.heroTitle;
+        document.getElementById('exe-hero-desc').textContent = c.heroDesc;
+        document.getElementById('exe-parent-title').textContent = c.parentTitle;
+        document.getElementById('exe-parent-desc').textContent = c.parentDesc;
+        document.querySelectorAll('#exe-parent-list li').forEach((li, i) => { if (c.parentList[i]) li.textContent = c.parentList[i]; });
+        document.querySelector('.exe-dl-btn-label[data-role="parent"]').textContent = c.parentBtn;
+        document.getElementById('exe-driver-title').textContent = c.driverTitle;
+        document.getElementById('exe-driver-desc').textContent = c.driverDesc;
+        document.querySelectorAll('#exe-driver-list li').forEach((li, i) => { if (c.driverList[i]) li.textContent = c.driverList[i]; });
+        document.querySelector('.exe-dl-btn-label[data-role="driver"]').textContent = c.driverBtn;
+        document.getElementById('exe-staff-title').textContent = c.staffTitle;
+        document.getElementById('exe-staff-desc').textContent = c.staffDesc;
+        document.querySelectorAll('#exe-staff-list li').forEach((li, i) => { if (c.staffList[i]) li.textContent = c.staffList[i]; });
+        document.querySelector('.exe-dl-btn-label[data-role="staff"]').textContent = c.staffBtn;
+        document.getElementById('exe-guide-title').textContent = c.guideTitle;
+        document.getElementById('exe-guide-sub').textContent = c.guideSub;
+        document.getElementById('exe-smart-title').textContent = c.smartTitle;
+        document.getElementById('exe-smart-desc').textContent = c.smartDesc;
+        document.getElementById('exe-smart-step1').innerHTML = c.smartStep1;
+        document.getElementById('exe-smart-step2').innerHTML = c.smartStep2;
+        document.querySelector('#exe-smart-note span:last-child').textContent = c.smartNote;
+        document.querySelectorAll('#exe-steps-list li > div').forEach((div, i) => { if (c.steps[i]) div.innerHTML = c.steps[i]; });
+        document.getElementById('exe-back-text').textContent = c.backText;
+      }
+
+      const langSel = document.getElementById('exe-lang-select');
+      const savedLang = localStorage.getItem('campusride_lang') || 'en';
+      langSel.value = ['en', 'mr', 'hi'].includes(savedLang) ? savedLang : 'en';
+      if (langSel.value !== 'en') applyLang(langSel.value);
+      langSel.onchange = () => {
+        const lang = langSel.value;
+        localStorage.setItem('campusride_lang', lang);
+        applyLang(lang);
+      };
+
+      // Staff Desktop App Access Code Lock (BVMTRMN2026)
+      document.querySelectorAll('a[href="/downloads/CampusRide-Staff-Setup.exe"], a[href="/downloads/CampusRide-Staff-Setup.zip"]').forEach((staffLink) => {
+        staffLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          const old = document.getElementById('staff-dl-pin-modal');
+          if (old) old.remove();
+          const modal = document.createElement('div');
+          modal.id = 'staff-dl-pin-modal';
+          modal.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.78);backdrop-filter:blur(6px);';
+          modal.innerHTML = `
+            <div style="width:100%;max-width:380px;border-radius:20px;padding:22px;background:#ffffff;color:#0f172a;box-shadow:0 24px 60px rgba(0,0,0,0.4);font-family:Inter,system-ui,sans-serif;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-size:22px;">🔒</span>
+                  <h3 style="margin:0;font-size:16px;font-weight:900;">Staff App Access Code</h3>
+                </div>
+                <button type="button" id="staff-pin-close" style="background:none;border:none;font-size:18px;font-weight:800;cursor:pointer;color:#64748b;">✕</button>
+              </div>
+              <p style="margin:0 0 12px;font-size:12px;color:#475569;line-height:1.45;">Enter the authorized Staff Download Code to download the Gate Staff Desktop App.</p>
+              <form id="staff-pin-form" style="display:flex;flex-direction:column;gap:10px;">
+                <input type="password" id="staff-pin-input" required placeholder="Enter Staff Code" autocomplete="off" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #cbd5e1;font-size:13px;font-weight:700;outline:none;" />
+                <div id="staff-pin-err" style="display:none;font-size:11px;font-weight:700;color:#dc2626;"></div>
+                <button type="submit" style="width:100%;padding:11px 14px;border-radius:12px;border:none;background:#059669;color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;">🔓 Unlock &amp; Download Staff App</button>
+              </form>
+            </div>
+          `;
+          document.body.appendChild(modal);
+          const inp = modal.querySelector('#staff-pin-input');
+          const err = modal.querySelector('#staff-pin-err');
+          setTimeout(() => inp.focus(), 50);
+          modal.querySelector('#staff-pin-close').onclick = () => modal.remove();
+          modal.onclick = (ev) => { if (ev.target === modal) modal.remove(); };
+          modal.querySelector('#staff-pin-form').onsubmit = (ev) => {
+            ev.preventDefault();
+            if (inp.value.trim() === 'BVMTRMN2026') {
+              modal.remove();
+              const a = document.createElement('a');
+              a.href = staffLink.getAttribute('href');
+              a.download = staffLink.getAttribute('download') || '';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            } else {
+              err.textContent = 'Invalid Staff access code. Please try again.';
+              err.style.display = 'block';
+              inp.focus();
+            }
+          };
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

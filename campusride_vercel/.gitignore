@@ -1,0 +1,6 @@
+campusride.db-wal
+campusride.db-shm
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store

@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.campusride.parent.mobile",
+        "sha256_cert_fingerprints": ["0E:1B:96:12:C5:17:B1:75:B2:E7:11:3F:F1:AA:24:BD:31:6A:F0:7E:4A:E9:69:C8:AB:F3:3E:E3:DD:13:53:09"]
+      }
+    }]
