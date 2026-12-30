@@ -13,19 +13,14 @@ function createTursoDb() {
 
   return {
     async exec(sql) {
-      const s = String(sql || '').trim();
+      const s = String(sql || '').replace(/--[^\n]*/g, '').trim();
       if (!s) return;
-      // Skip local-file SQLite PRAGMAs and manual BEGIN/COMMIT/ROLLBACK inside serverless HTTP mode
-      if (/^(PRAGMA|REINDEX|BEGIN|COMMIT|ROLLBACK)\b/i.test(s)) return;
       const stmts = s
-        .split(/;\s*\n/)
+        .split(';')
         .map(x => x.trim())
         .filter(x => x && !/^(PRAGMA|REINDEX|BEGIN|COMMIT|ROLLBACK)\b/i.test(x));
-      if (stmts.length === 0) return;
-      if (stmts.length === 1) {
-        await client.execute(stmts[0]);
-      } else {
-        await client.batch(stmts.map(sqlItem => ({ sql: sqlItem })), 'write');
+      for (const stmt of stmts) {
+        await client.execute(stmt);
       }
     },
     prepare(sql) {
