@@ -1201,4 +1201,59 @@ html, body {
   animation: crConsoleSlideSwitch 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Premium UI & Scanner HUD Polish (GPU-accelerated for smooth 60fps on all devices) */
+.cr-card {
+  border-radius: 1.15rem;
+  box-shadow: 0 8px 30px -10px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.dark .cr-card {
+  box-shadow: 0 10px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.cr-btn {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.cr-btn:active {
+  transform: scale(0.96);
+}
+
+@keyframes crLaserSweep {
+  0% { transform: translateY(10px); opacity: 0.2; }
+  50% { transform: translateY(235px); opacity: 0.95; }
+  100% { transform: translateY(10px); opacity: 0.2; }
+}
+
+.cr-scanner-laser {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent 0%, #34d399 25%, #22d3ee 50%, #34d399 75%, transparent 100%);
+  box-shadow: 0 0 14px 2px rgba(52, 211, 153, 0.65);
+  animation: crLaserSweep 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cr-hud-frame {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.cr-hud-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: #34d399;
+  pointer-events: none;
+}
+.cr-hud-tl { top: 10px; left: 10px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
+.cr-hud-tr { top: 10px; right: 10px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 10px; }
+.cr-hud-bl { bottom: 10px; left: 10px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
+.cr-hud-br { bottom: 10px; right: 10px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
+
+
 

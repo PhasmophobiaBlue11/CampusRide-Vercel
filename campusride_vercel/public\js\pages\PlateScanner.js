@@ -51,11 +51,11 @@ class PlateScannerPage {
           <button type="button" onclick="PlateScannerPage.cleanup(); window.goBack();" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition shadow-sm border border-slate-200 dark:border-slate-700 cursor-pointer select-none">
             <span class="text-base font-black">←</span> <span>Back</span>
           </button>
-          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">ANPR Plate Station</span>
+          <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Number Plate Scanner</span>
         </div>
 
         <!-- Mode Switcher: Auto (In/Out) | Entry | Exit -->
-        <div class="cr-card p-2 bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+        <div class="cr-card p-1.5 bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80">
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" id="plate-mode-auto-btn" class="py-3 px-2 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${isAuto ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 ring-2 ring-blue-400/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}">
               <span>⚡</span><span>Auto (In/Out)</span>
@@ -69,36 +69,28 @@ class PlateScannerPage {
           </div>
         </div>
 
-        <!-- Scanner Engine Switcher: Smart Web Scanner (Zero Setup) vs Python Bridge -->
-        <div class="cr-card p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" id="plate-engine-gemini-btn" class="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'smart' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
-              <span>⚡</span><span>Smart Web Scanner</span>
-            </button>
-            <button type="button" id="plate-engine-python-btn" class="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'python' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
-              <span>🐍</span><span>Python Bridge</span>
-            </button>
-          </div>
-        </div>
-
         <!-- High-Res Camera Card -->
-        <div class="cr-card p-4 sm:p-5 space-y-3.5 text-center">
+        <div class="cr-card p-4 sm:p-5 space-y-3.5 text-center border border-slate-200/80 dark:border-slate-700/80">
           <div class="flex items-center justify-between text-xs px-1 gap-2">
             <span id="plate-current-badge" class="font-bold inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${isAuto ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300' : isEntry ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300'}">
               <span>${isAuto ? '⚡ Auto Entry ↔ Exit' : isEntry ? '📥 Mode: Campus Entry' : '📤 Mode: Campus Exit'}</span>
             </span>
-            <span id="plate-engine-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+            <span id="plate-engine-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">
               <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-              <span>Starting Camera & OCR...</span>
+              <span>Starting Camera...</span>
             </span>
           </div>
 
-          <!-- Balanced Square Video Viewport (good distance & vertical framing, compact enough for mobile) -->
-          <div class="relative rounded-2xl overflow-hidden bg-black mx-auto shadow-inner flex items-center justify-center" style="width:${window.CAMPUSRIDE_MOBILE_MODE ? '260px' : '300px'};height:${window.CAMPUSRIDE_MOBILE_MODE ? '260px' : '300px'};max-width:100%;">
+          <!-- Balanced Square Video Viewport with Premium HUD -->
+          <div class="cr-hud-frame relative rounded-2xl overflow-hidden bg-slate-950 mx-auto shadow-xl flex items-center justify-center ring-1 ring-white/10" style="width:${window.CAMPUSRIDE_MOBILE_MODE ? '260px' : '300px'};height:${window.CAMPUSRIDE_MOBILE_MODE ? '260px' : '300px'};max-width:100%;">
             <video id="plate-scanner-video" class="w-full h-full object-cover transition-transform duration-200" autoplay playsinline muted></video>
 
-            <!-- Full-Box Active Scan Border (plate can be anywhere inside the box) -->
-            <div class="pointer-events-none absolute inset-2 border-2 border-amber-400/75 rounded-xl"></div>
+            <!-- Sleek HUD Corner Brackets & Laser Sweep -->
+            <div class="cr-hud-corner cr-hud-tl"></div>
+            <div class="cr-hud-corner cr-hud-tr"></div>
+            <div class="cr-hud-corner cr-hud-bl"></div>
+            <div class="cr-hud-corner cr-hud-br"></div>
+            <div class="cr-scanner-laser"></div>
 
             <!-- Paused Overlay -->
             <div id="plate-paused-overlay" class="hidden absolute inset-0 bg-slate-900/90 backdrop-blur-sm flex flex-col items-center justify-center text-white space-y-2 p-3">
@@ -848,21 +840,17 @@ class PlateScannerPage {
 
     PlateScannerPage.scannerEngine = 'smart';
     PlateScannerPage.autoScanEnabled = true;
-    PlateScannerPage.setLiveReadout(
-      PlateScannerPage.cloudEnabled
-        ? '⚡ Smart Cloud Scanner Active — show vehicle plate'
-        : '⚡ Smart Web Scanner Active (Zero-Setup) — show vehicle plate'
-    );
+    PlateScannerPage.setLiveReadout('Point camera at number plate');
     await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
     if (!PlateScannerPage.cloudEnabled) {
       if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
         window.CampusRideONNX.ensureModelsLoaded((msg) => {
           PlateScannerPage.setLiveReadout(msg);
         }).then(() => {
-          PlateScannerPage.setLiveReadout('⚡ AI Plate Scanner Ready (YOLO + PP-OCRv4)');
+          PlateScannerPage.setLiveReadout('Point camera at number plate');
           const statusEl = document.getElementById('plate-engine-status');
-          if (statusEl && PlateScannerPage.scannerEngine === 'smart') {
-            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + AI Scanner Ready</span>`;
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>Scanner Ready</span>`;
           }
         }).catch(() => {
           PlateScannerPage.ensureOcrWorker().catch(() => {});
@@ -871,29 +859,6 @@ class PlateScannerPage {
         PlateScannerPage.ensureOcrWorker().catch(() => {});
       }
     }
-
-    const setEngine = async (eng) => {
-      PlateScannerPage.scannerEngine = eng;
-      PlateScannerPage.cvBlurrySince = 0;
-      const gBtn = document.getElementById('plate-engine-gemini-btn');
-      const pBtn = document.getElementById('plate-engine-python-btn');
-      if (gBtn) gBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${eng === 'smart' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
-      if (pBtn) pBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${eng === 'python' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
-      const statusEl = document.getElementById('plate-engine-status');
-      if (eng === 'python') {
-        if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + Python Bridge Ready</span>`;
-      } else {
-        const modeLabel = PlateScannerPage.cloudEnabled ? 'Smart Cloud Ready' : 'Smart Web CV Ready';
-        if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + ${modeLabel}</span>`;
-        if (!PlateScannerPage.cloudEnabled) {
-          PlateScannerPage.ensureOcrWorker().catch(() => {});
-        }
-      }
-    };
-    const gEngBtn = document.getElementById('plate-engine-gemini-btn');
-    const pEngBtn = document.getElementById('plate-engine-python-btn');
-    if (gEngBtn) gEngBtn.onclick = () => setEngine('smart');
-    if (pEngBtn) pEngBtn.onclick = () => setEngine('python');
 
     // Mode buttons
     const setMode = (mode) => {

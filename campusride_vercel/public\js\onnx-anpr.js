@@ -75,10 +75,10 @@
     if (modelsPromise) return modelsPromise;
 
     modelsPromise = (async () => {
-      if (onProgress) onProgress('⏳ Loading AI Runtime...');
+      if (onProgress) onProgress('⏳ Preparing Scanner...');
       const ort = await ensureOrtLoaded();
 
-      if (onProgress) onProgress('⏳ Loading AI Plate Detector & OCR (~18 MB, cached)...');
+      if (onProgress) onProgress('⏳ Downloading Scanner Data (first time only)...');
       const [yoloBuf, recBuf, keysRes] = await Promise.all([
         fetchCachedArrayBuffer('/models/yolo-plate.onnx'),
         fetchCachedArrayBuffer('/models/ppocr-rec.onnx'),
@@ -87,7 +87,7 @@
       if (!keysRes.ok) throw new Error('Failed to load ppocr-keys.json');
       recKeys = await keysRes.json();
 
-      if (onProgress) onProgress('⏳ Initializing Neural Engine...');
+      if (onProgress) onProgress('⏳ Starting Scanner...');
       const opts = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
       [yoloSession, recSession] = await Promise.all([
         ort.InferenceSession.create(yoloBuf, opts),
