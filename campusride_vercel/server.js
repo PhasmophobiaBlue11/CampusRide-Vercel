@@ -1715,10 +1715,14 @@ async function evaluateAndAdvanceVanTrip(vanId, nowIso = new Date().toISOString(
   if (activeChildren.length === 0) return { tripState, transition: null };
 
   const phase = tripState.current_phase;
-  const allDroppedInPhase = activeChildren.every(c => {
+  let allDroppedInPhase = true;
+  for (const c of activeChildren) {
     const latest = await getChildCycleTripState(c.id, phase, tripState.cycle_started_at);
-    return Boolean(latest && latest.event_type === 'dropped');
-  });
+    if (!(latest && latest.event_type === 'dropped')) {
+      allDroppedInPhase = false;
+      break;
+    }
+  }
 
   if (!allDroppedInPhase) {
     return { tripState, transition: null };
