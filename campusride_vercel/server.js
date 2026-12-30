@@ -20,7 +20,10 @@ async function ensureReady() {
     await initDatabase();
     await ensurePermanentAdmin();
     await seedDefaultData();
-  })();
+  })().catch((err) => {
+    _readyPromise = null;
+    throw err;
+  });
   return _readyPromise;
 }
 
@@ -1252,7 +1255,7 @@ async function notifyAdminIfLogsExpiring() {
     if (lastNotifRow && lastNotifRow.value === todayStr) return;
 
     await db.prepare("INSERT INTO app_meta (key, value) VALUES ('last_retention_notif_date', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(todayStr);
-    const adminUsers = await db.prepare("SELECT id FROM users WHERE role = 'admin'").all().map(u => u.id);
+    const adminUsers = (await db.prepare("SELECT id FROM users WHERE role = 'admin'").all()).map(u => u.id);
     if (adminUsers.length > 0) {
       dispatchWebPushToUsers(adminUsers, {
         title: '⚠️ Log Backup Reminder (3-Month Cleanup)',
@@ -2070,7 +2073,8 @@ async function recordStudentTransitEvent({ child, vanId, vanLabel, driverName, a
 
 // Seed initial master admin if database is empty
 async function seedDefaultData() {
-  const userCount = await db.prepare('SELECT count(*) as count FROM users').get().count;
+  const userCountRow = await db.prepare('SELECT count(*) as count FROM users').get();
+  const userCount = userCountRow ? Number(userCountRow.count || 0) : 0;
   if (userCount > 0) return;
 
   const now = new Date().toISOString();
@@ -2078,7 +2082,7 @@ async function seedDefaultData() {
   // Master Admin Account
   const adminId = 'usr_admin_master';
   await db.prepare(`
-    INSERT INTO users (id, email, password_hash, role, display_name, phone, blocked, created_at)
+    INSERT OR IGNORE INTO users (id, email, password_hash, role, display_name, phone, blocked, created_at)
     VALUES (?, ?, ?, ?, ?, ?, 0, ?)
   `).run(adminId, 'admin@campusride.edu', hashPassword('admin123'), 'admin', 'System Administrator', '9876500000', now);
 
@@ -2471,8 +2475,8 @@ async function handleRequest(req, res) {
           let fcmCount = 0;
           let webCount = 0;
           try {
-            fcmCount = await db.prepare("SELECT count(*) as c FROM push_subscriptions WHERE endpoint LIKE 'fcm://%'").get().c;
-            webCount = await db.prepare("SELECT count(*) as c FROM push_subscriptions WHERE endpoint NOT LIKE 'fcm://%'").get().c;
+            fcmCount = (await db.prepare("SELECT count(*) as c FROM push_subscriptions WHERE endpoint LIKE 'fcm://%'").get())?.c || 0;
+            webCount = (await db.prepare("SELECT count(*) as c FROM push_subscriptions WHERE endpoint NOT LIKE 'fcm://%'").get())?.c || 0;
           } catch {}
           diag = {
             fcmOAuthOk: Boolean(auth && auth.accessToken),
@@ -5902,7 +5906,8 @@ async function handleRequest(req, res) {
       // CHILDREN MANAGER: Add child (max 5)
       if (pathname === '/api/children' && req.method === 'POST') {
         if (!user) return sendError(res, 401, 'Unauthorized');
-        const count = await db.prepare('SELECT count(*) as count FROM children WHERE parent_id = ?').get(user.id).count;
+        const countRow = await db.prepare('SELECT count(*) as count FROM children WHERE parent_id = ?').get(user.id);
+        const count = countRow ? Number(countRow.count || 0) : 0;
         if (count >= 5) return sendError(res, 400, 'Maximum 5 children allowed per parent account');
 
         const { name, van_id, vanId } = await readJsonBody(req);
@@ -6250,7 +6255,7 @@ async function handleRequest(req, res) {
 
         // Notify all driver accounts
         try {
-          const driverUsers = await db.prepare("SELECT DISTINCT user_id FROM driver_profiles WHERE user_id IS NOT NULL").all().map(r => r.user_id);
+          const driverUsers = (await db.prepare("SELECT DISTINCT user_id FROM driver_profiles WHERE user_id IS NOT NULL").all()).map(r => r.user_id);
           if (driverUsers.length > 0) {
             dispatchWebPushToUsers(driverUsers, {
               title: '📩 New Van Ride Request',
