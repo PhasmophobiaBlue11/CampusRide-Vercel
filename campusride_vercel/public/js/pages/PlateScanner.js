@@ -12,7 +12,7 @@ class PlateScannerPage {
   static cloudEnabled = false;
   static geminiEnabled = false;
   static cloudProvider = 'local';
-  static scannerEngine = 'gemini'; // Gemini Vision (fastest cloud plate reader)
+  static scannerEngine = 'smart'; // Smart Web Scanner (Zero-setup: Cloud ANPR if configured, else Built-in CV AI)
   static cvBlurrySince = 0;
   static zoomLevel = 1.0;
   static torchOn = false;
@@ -69,14 +69,14 @@ class PlateScannerPage {
           </div>
         </div>
 
-        <!-- Scanner Engine Switcher: Gemini Vision vs Python Scanner (Works on PC + Mobile) -->
+        <!-- Scanner Engine Switcher: Smart Web Scanner (Zero Setup) vs Python Bridge -->
         <div class="cr-card p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" id="plate-engine-gemini-btn" class="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'gemini' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
-              <span>⚡</span><span>Gemini Vision</span>
+            <button type="button" id="plate-engine-gemini-btn" class="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'smart' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+              <span>⚡</span><span>Smart Web Scanner</span>
             </button>
             <button type="button" id="plate-engine-python-btn" class="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'python' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
-              <span>🐍</span><span>Python Scanner</span>
+              <span>🐍</span><span>Python Bridge</span>
             </button>
           </div>
         </div>
@@ -602,7 +602,7 @@ class PlateScannerPage {
         return;
       }
 
-      const useCloudApi = (PlateScannerPage.scannerEngine === 'gemini') || (PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled);
+      const useCloudApi = (PlateScannerPage.scannerEngine === 'gemini') || (PlateScannerPage.scannerEngine === 'smart' && PlateScannerPage.cloudEnabled) || (PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled);
       if (useCloudApi) {
         if (!isManualTrigger) {
           const nowMs = Date.now();
@@ -801,28 +801,39 @@ class PlateScannerPage {
     };
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
-    PlateScannerPage.scannerEngine = 'gemini';
+    PlateScannerPage.scannerEngine = 'smart';
     PlateScannerPage.autoScanEnabled = true;
-    PlateScannerPage.setLiveReadout('⚡ Gemini Vision Active — show vehicle plate');
+    PlateScannerPage.setLiveReadout(
+      PlateScannerPage.cloudEnabled
+        ? '⚡ Smart Cloud Scanner Active — show vehicle plate'
+        : '⚡ Smart Web Scanner Active (Zero-Setup) — show vehicle plate'
+    );
     await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
+    if (!PlateScannerPage.cloudEnabled) {
+      PlateScannerPage.ensureOcrWorker().catch(() => {});
+    }
 
     const setEngine = async (eng) => {
       PlateScannerPage.scannerEngine = eng;
       PlateScannerPage.cvBlurrySince = 0;
       const gBtn = document.getElementById('plate-engine-gemini-btn');
       const pBtn = document.getElementById('plate-engine-python-btn');
-      if (gBtn) gBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${eng === 'gemini' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+      if (gBtn) gBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${eng === 'smart' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
       if (pBtn) pBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${eng === 'python' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
       const statusEl = document.getElementById('plate-engine-status');
       if (eng === 'python') {
-        if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + Python Scanner Ready</span>`;
+        if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + Python Bridge Ready</span>`;
       } else {
-        if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + Gemini Vision Ready</span>`;
+        const modeLabel = PlateScannerPage.cloudEnabled ? 'Smart Cloud Ready' : 'Smart Web CV Ready';
+        if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + ${modeLabel}</span>`;
+        if (!PlateScannerPage.cloudEnabled) {
+          PlateScannerPage.ensureOcrWorker().catch(() => {});
+        }
       }
     };
     const gEngBtn = document.getElementById('plate-engine-gemini-btn');
     const pEngBtn = document.getElementById('plate-engine-python-btn');
-    if (gEngBtn) gEngBtn.onclick = () => setEngine('gemini');
+    if (gEngBtn) gEngBtn.onclick = () => setEngine('smart');
     if (pEngBtn) pEngBtn.onclick = () => setEngine('python');
 
     // Mode buttons

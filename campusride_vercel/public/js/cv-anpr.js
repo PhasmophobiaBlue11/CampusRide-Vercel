@@ -353,7 +353,48 @@
     octx.fillStyle = '#ffffff';
     octx.fillRect(0, 0, binCanvas.width, binCanvas.height);
     octx.drawImage(work, border, border);
-    return { binCanvas, grayCanvas };
+
+    // Otsu global threshold pass (crisp on white HSRP & yellow commercial plates)
+    const hist = new Int32Array(256);
+    for (let p = 0; p < n; p++) hist[Math.max(0, Math.min(255, Math.round(sharp[p])))]++;
+    let totalSum = 0;
+    for (let t = 0; t < 256; t++) totalSum += t * hist[t];
+    let sumB = 0, wB = 0, maxVar = 0, otsuT = 128;
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t];
+      if (wB === 0) continue;
+      const wF = n - wB;
+      if (wF === 0) break;
+      sumB += t * hist[t];
+      const mB = sumB / wB;
+      const mF = (totalSum - sumB) / wF;
+      const between = wB * wF * (mB - mF) * (mB - mF);
+      if (between > maxVar) {
+        maxVar = between;
+        otsuT = t;
+      }
+    }
+    const otsuWork = document.createElement('canvas');
+    otsuWork.width = outW;
+    otsuWork.height = outH;
+    const owCtx = otsuWork.getContext('2d');
+    const oImg = owCtx.createImageData(outW, outH);
+    for (let p = 0; p < n; p++) {
+      const bin = sharp[p] > otsuT ? 255 : 0;
+      const di = p * 4;
+      oImg.data[di] = oImg.data[di + 1] = oImg.data[di + 2] = bin;
+      oImg.data[di + 3] = 255;
+    }
+    owCtx.putImageData(oImg, 0, 0);
+    const otsuCanvas = document.createElement('canvas');
+    otsuCanvas.width = outW + border * 2;
+    otsuCanvas.height = outH + border * 2;
+    const oc2 = otsuCanvas.getContext('2d');
+    oc2.fillStyle = '#ffffff';
+    oc2.fillRect(0, 0, otsuCanvas.width, otsuCanvas.height);
+    oc2.drawImage(otsuWork, border, border);
+
+    return { binCanvas, grayCanvas, otsuCanvas };
   }
 
   async function detectAndRecognize(srcCanvas, worker) {
@@ -367,9 +408,19 @@
     let bestConf = 0;
 
     for (let bi = 0; bi < boxes.length; bi++) {
-      const { binCanvas, grayCanvas } = preprocessPlateCrop(srcCanvas, boxes[bi]);
+      const { binCanvas, grayCanvas, otsuCanvas } = preprocessPlateCrop(srcCanvas, boxes[bi]);
 
-      // Pass 1: Sauvola Binarized
+      // Pass 1: Otsu Global Threshold (fast & crisp on HSRP / yellow plates)
+      const resOtsu = await worker.recognize(otsuCanvas);
+      const pOtsu = extractIndianPlateFromOcr(resOtsu?.data?.text || '');
+      const cOtsu = Number(resOtsu?.data?.confidence) || 0;
+      if (pOtsu && cOtsu >= bestConf) {
+        bestPlate = pOtsu;
+        bestConf = cOtsu;
+      }
+      if (bestPlate && bestConf >= 62) break;
+
+      // Pass 2: Sauvola Adaptive Binarized
       const res1 = await worker.recognize(binCanvas);
       const p1 = extractIndianPlateFromOcr(res1?.data?.text || '');
       const c1 = Number(res1?.data?.confidence) || 0;
@@ -377,10 +428,10 @@
         bestPlate = p1;
         bestConf = c1;
       }
-      if (bestPlate && bestConf >= 66) break;
+      if (bestPlate && bestConf >= 64) break;
 
-      // Pass 2 (for top candidate): Contrast-Stretched Sharpened Grayscale (handles outdoor glare/shade)
-      if (bi === 0 && (!bestPlate || bestConf < 60)) {
+      // Pass 3 (top candidate): Contrast-Stretched Sharpened Grayscale
+      if (bi === 0 && (!bestPlate || bestConf < 58)) {
         const res2 = await worker.recognize(grayCanvas);
         const p2 = extractIndianPlateFromOcr(res2?.data?.text || '');
         const c2 = Number(res2?.data?.confidence) || 0;
@@ -388,7 +439,7 @@
           bestPlate = p2;
           bestConf = c2;
         }
-        if (bestPlate && bestConf >= 66) break;
+        if (bestPlate && bestConf >= 64) break;
       }
     }
 

@@ -4195,7 +4195,7 @@ async function handleRequest(req, res) {
             return { blurry: false, plate: null };
           };
 
-          const useFreeAlt = (engine === 'openrouter' || engine === 'free');
+          const useFreeAlt = (engine === 'openrouter' || engine === 'free' || (engine === 'smart' && ocrSpaceKey && !apiToken && !geminiKey));
           if (useFreeAlt && !ocrSpaceKey && !mistralKey && !openrouterKey) {
             return sendError(res, 400, 'Add OCRSPACE_API_KEY in Render Environment.');
           }
