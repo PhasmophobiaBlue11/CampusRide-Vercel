@@ -1202,26 +1202,61 @@ html, body {
 }
 
 /* Premium UI & Scanner HUD Polish (GPU-accelerated for smooth 60fps on all devices) */
+body {
+  background-color: #eef2f9;
+}
+
+.dark body {
+  background-color: #070b14;
+}
+
 .cr-card {
-  border-radius: 1.25rem;
-  box-shadow: 0 10px 34px -12px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  border-radius: 1.35rem !important;
+  border-width: 1.5px !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  box-shadow: 0 12px 36px -12px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cr-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px -14px rgba(15, 23, 42, 0.20), 0 4px 10px rgba(15, 23, 42, 0.08) !important;
 }
 
 .dark .cr-card {
-  background-color: hsla(222 47% 13% / 0.96);
-  border-color: rgba(148, 163, 184, 0.16);
-  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background-color: hsla(222 47% 12% / 0.96) !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.70), inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
 }
 
 .cr-header {
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 2px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.12) !important;
+  backdrop-filter: saturate(150%) blur(10px);
+  -webkit-backdrop-filter: saturate(150%) blur(10px);
 }
 
 .cr-btn {
-  border-radius: 0.9rem;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease;
+  border-radius: 0.95rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.cr-btn:active {
+  transform: scale(0.96);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border-radius: 0.9rem !important;
+  border-width: 1.5px !important;
+}
+
+h1, h2, h3 {
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
 }
 
 .cr-btn:active {

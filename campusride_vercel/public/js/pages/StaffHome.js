@@ -197,40 +197,34 @@ class StaffHomePage {
 
     return `
       <div class="max-w-6xl mx-auto px-4 py-6 space-y-6 animate-fade-in-up">
-        <!-- Gate Transit Status Summary -->
-        <div class="cr-card p-3 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-slate-900 rounded-2xl">
-          <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <h2 class="text-xs sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">Gate Activity Today</h2>
+        <!-- Bold Dark-Glass Gate Command Hero -->
+        <div class="rounded-[24px] p-5 sm:p-6 text-white relative overflow-hidden" style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#064e3b 100%);border:1px solid rgba(52,211,153,0.28);box-shadow:0 20px 44px -14px rgba(15,23,42,0.55);">
+          <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,0.25) 0%,transparent 70%);pointer-events:none;"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-white/10 relative">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shadow-lg shadow-emerald-400/50"></span>
+              <h2 class="text-sm sm:text-base font-black text-white uppercase tracking-wider">Gate Activity Today</h2>
             </div>
-            <div class="flex items-center gap-2 text-[11px] font-semibold">
-              <span class="text-amber-600 dark:text-amber-400 font-bold">🚌 ${driverInside} Vans inside</span>
-              <span class="text-slate-300 dark:text-slate-700">|</span>
-              <span class="text-emerald-600 dark:text-emerald-400 font-bold">👔 ${staffInside} Staff inside</span>
+            <div class="flex items-center gap-2 text-xs font-extrabold">
+              <span class="px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">🚌 ${driverInside} Vans inside</span>
+              <span class="px-3 py-1 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">👔 ${staffInside} Staff inside</span>
             </div>
           </div>
-          <div class="grid grid-cols-3 divide-x divide-slate-100 dark:divide-slate-800 text-center">
-            <div class="px-2 py-1">
-              <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center justify-center gap-1">
-                <span>🟢</span> In Campus
-              </div>
-              <div class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">${currentlyInside}</div>
-              <div class="text-[10px] text-slate-400 hidden sm:block">active on campus</div>
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 text-center relative">
+            <div class="p-3 sm:p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-300">🟢 In Campus</div>
+              <div class="text-3xl sm:text-4xl font-black text-white mt-1">${currentlyInside}</div>
+              <div class="text-[11px] text-slate-300 hidden sm:block mt-0.5 font-medium">active on campus</div>
             </div>
-            <div class="px-2 py-1">
-              <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center justify-center gap-1">
-                <span>🔵</span> Entries
-              </div>
-              <div class="text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400 mt-0.5">${stats.entry || 0}</div>
-              <div class="text-[10px] text-slate-400 hidden sm:block">gate arrivals</div>
+            <div class="p-3 sm:p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-300">🔵 Entries</div>
+              <div class="text-3xl sm:text-4xl font-black text-sky-300 mt-1">${stats.entry || 0}</div>
+              <div class="text-[11px] text-slate-300 hidden sm:block mt-0.5 font-medium">gate arrivals</div>
             </div>
-            <div class="px-2 py-1">
-              <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center justify-center gap-1">
-                <span>🟣</span> Exits
-              </div>
-              <div class="text-xl sm:text-2xl font-black text-purple-600 dark:text-purple-400 mt-0.5">${stats.exit || 0}</div>
-              <div class="text-[10px] text-slate-400 hidden sm:block">gate departures</div>
+            <div class="p-3 sm:p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-purple-300">🟣 Exits</div>
+              <div class="text-3xl sm:text-4xl font-black text-purple-300 mt-1">${stats.exit || 0}</div>
+              <div class="text-[11px] text-slate-300 hidden sm:block mt-0.5 font-medium">gate departures</div>
             </div>
           </div>
         </div>
@@ -238,56 +232,52 @@ class StaffHomePage {
         <!-- 3-WAY DIRECTORY CARD: Parents, Drivers, and Staff -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-black text-slate-900 dark:text-white">Campus Directory</h2>
-            <span class="text-xs text-slate-400">Registry directory view</span>
+            <h2 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">Campus Directory</h2>
+            <span class="text-xs font-bold text-slate-500">Registry directory view</span>
           </div>
 
-          <a href="#/directories" class="cr-card p-5 no-underline text-inherit border-2 border-transparent hover:border-emerald-500 transition group flex items-center justify-between shadow-sm hover:shadow-md">
-            <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl group-hover:scale-110 transition shadow-sm shrink-0">
+          <a href="#/directories" class="cr-card p-5 sm:p-6 no-underline text-inherit hover:border-emerald-500 transition group flex items-center justify-between">
+            <div class="flex items-center gap-4 sm:gap-5">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-3xl group-hover:scale-105 transition shadow-lg shadow-emerald-600/25 shrink-0">
                 👥
               </div>
               <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="font-bold text-base text-slate-900 dark:text-white">Campus Directory</h3>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <h3 class="font-black text-lg text-slate-900 dark:text-white">Campus Directory</h3>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 font-medium">
                   Browse registered Parents, transport Drivers, and personally added Staff passes.
                 </p>
-                <div class="flex items-center gap-3 mt-2 text-xs font-semibold">
-                  <span class="text-blue-600 dark:text-blue-400 flex items-center gap-1">
-                    <span>👨‍👩‍👧</span> Parents
-                  </span>
-                  <span class="text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                    <span>🚌</span> Drivers
-                  </span>
-                  <span class="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                    <span>👔</span> Staff
-                  </span>
+                <div class="flex items-center gap-2.5 mt-2.5 text-xs font-extrabold">
+                  <span class="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300">👨‍👩‍👧 Parents (${parentCount})</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300">🚌 Drivers (${driverCount})</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">👔 Staff (${staffCount})</span>
                 </div>
               </div>
             </div>
-            <div class="text-emerald-600 dark:text-emerald-400 font-black text-2xl group-hover:translate-x-1.5 transition ml-2">
-              →
+            <div class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-black text-sm group-hover:translate-x-1 transition ml-2 shrink-0">
+              Open →
             </div>
           </a>
         </div>
 
-        <!-- Quick Access Feature Grid (Pass Scanner, Number Plate Scanner, Info QR Scanner, Live Driver Fleet Map, Daily Log Register) -->
+        <!-- Quick Access Feature Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <a href="#/entry-exit-scanner" class="cr-card p-5 no-underline text-inherit group hover:border-emerald-500 transition">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
-              📷
+          <a href="#/entry-exit-scanner" class="cr-card p-5 sm:p-6 no-underline text-inherit group hover:border-emerald-500 transition flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-green-600 text-white flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition shadow-md shadow-emerald-500/25">
+                📷
+              </div>
+              <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white mb-1.5">Pass Scanner</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">Scan driver and staff pass QRs with auto-alternation check.</p>
             </div>
-            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1">Pass Scanner</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Scan driver and staff pass QRs with auto-alternation check.</p>
+            <div class="mt-4 text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Launch Scanner →</div>
           </a>
 
-          <a href="#/plate-scanner" class="cr-card p-5 no-underline text-inherit group hover:border-amber-500 transition">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
-              🚘
-            </div>
-            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1">Number Plate Scanner</h3>
+          <a href="#/plate-scanner" class="cr-card p-5 sm:p-6 no-underline text-inherit group hover:border-amber-500 transition flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition shadow-md shadow-amber-500/25">
+                🚘
+              </div>
+              <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white mb-1.5">Number Plate Scanner</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">HD plate OCR for registered vans, autos, parent cars & visitors.</p>
           </a>
 
