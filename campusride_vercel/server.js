@@ -6675,7 +6675,13 @@ async function handleRequest(req, res) {
   });
 }
 
-module.exports = { handleRequest, ensureReady };
+async function vercelHandler(req, res) {
+  await ensureReady();
+  return await handleRequest(req, res);
+}
+vercelHandler.handleRequest = handleRequest;
+vercelHandler.ensureReady = ensureReady;
+module.exports = vercelHandler;
 
 if (require.main === module) {
   const server = http.createServer((req, res) => ensureReady().then(() => handleRequest(req, res)));
