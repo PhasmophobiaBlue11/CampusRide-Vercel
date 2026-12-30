@@ -19,8 +19,29 @@ function createTursoDb() {
         .split(';')
         .map(x => x.trim())
         .filter(x => x && !/^(PRAGMA|REINDEX|BEGIN|COMMIT|ROLLBACK)\b/i.test(x));
-      for (const stmt of stmts) {
-        await client.execute(stmt);
+      if (stmts.length === 0) return;
+      if (stmts.length === 1) {
+        await client.execute(stmts[0]);
+        return;
+      }
+      try {
+        await client.batch(stmts, 'write');
+      } catch (e) {
+        for (const stmt of stmts) {
+          await client.execute(stmt);
+        }
+      }
+    },
+    async batchRun(sql, argsList) {
+      if (!argsList || argsList.length === 0) return;
+      const q = String(sql || '').trim();
+      const chunkSize = 100;
+      for (let i = 0; i < argsList.length; i += chunkSize) {
+        const chunk = argsList.slice(i, i + chunkSize).map(args => ({
+          sql: q,
+          args: cleanArgs(args)
+        }));
+        await client.batch(chunk, 'write');
       }
     },
     prepare(sql) {

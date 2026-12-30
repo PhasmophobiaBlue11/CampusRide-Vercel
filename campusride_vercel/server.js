@@ -893,27 +893,30 @@ async function restoreFromFirebase() {
 
   // Only allow full-node Firebase overwrites once cloud state has successfully loaded
 
-  const runInChunks = async (fns, size = 20) => {
-    for (let i = 0; i < fns.length; i += size) {
-      await Promise.all(fns.slice(i, i + size).map(fn => fn()));
+  const runBatch = async (sql, rows) => {
+    if (!rows || rows.length === 0) return;
+    if (typeof db.batchRun === 'function') {
+      await db.batchRun(sql, rows);
+    } else {
+      const stmt = db.prepare(sql);
+      for (const args of rows) await stmt.run(...args);
     }
   };
 
   // 1. Restore deleted_entities (tombstones) FIRST before any other collection
   const delMap = await fetchEndpoint('deleted_entities');
   if (delMap) {
-    const insertDel = db.prepare(`
-      INSERT OR IGNORE INTO deleted_entities (id, type, deleted_at)
-      VALUES (?, ?, ?)
-    `);
-    const delTasks = [];
+    const delRows = [];
     for (const [id, val] of Object.entries(delMap)) {
       if (id && val) {
         deletedIds.add(id);
-        delTasks.push(() => insertDel.run(id, val.type || 'unknown', val.deleted_at || new Date().toISOString()));
+        delRows.push([id, val.type || 'unknown', val.deleted_at || new Date().toISOString()]);
       }
     }
-    await runInChunks(delTasks);
+    await runBatch(
+      `INSERT OR IGNORE INTO deleted_entities (id, type, deleted_at) VALUES (?, ?, ?)`,
+      delRows
+    );
     try {
       await db.prepare('DELETE FROM drivers WHERE id IN (SELECT id FROM deleted_entities)').run();
       await db.prepare('DELETE FROM users WHERE id IN (SELECT id FROM deleted_entities)').run();
@@ -937,35 +940,39 @@ async function restoreFromFirebase() {
   ]);
 
   if (logsMap) {
-    const insertLog = db.prepare(`
-      INSERT OR IGNORE INTO van_logs (id, qr_identifier, driver_id, driver_name, driver_label, event_type, scanned_by, timestamp)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    const logTasks = [];
+    const logRows = [];
     for (const l of Object.values(logsMap)) {
-      if (l && l.id && !await isDeleted(l.id) && !await isDeleted(l.driver_id)) {
-        logTasks.push(() => insertLog.run(l.id, l.qr_identifier || '', l.driver_id, l.driver_name || '', l.driver_label || '', l.event_type, l.scanned_by || '', l.timestamp));
+      if (l && l.id && !deletedIds.has(l.id) && !deletedIds.has(l.driver_id)) {
+        logRows.push([l.id, l.qr_identifier || '', l.driver_id, l.driver_name || '', l.driver_label || '', l.event_type, l.scanned_by || '', l.timestamp]);
       }
     }
-    await runInChunks(logTasks);
+    await runBatch(
+      `INSERT OR IGNORE INTO van_logs (id, qr_identifier, driver_id, driver_name, driver_label, event_type, scanned_by, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      logRows
+    );
   }
 
   if (studentLogsMap) {
-    const insertStl = db.prepare(`
-      INSERT OR IGNORE INTO student_transit_logs (id, child_id, child_name, parent_id, van_id, van_label, driver_name, event_type, location_type, trip_period, marked_by, timestamp)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    const stlTasks = [];
+    const stlRows = [];
     for (const sl of Object.values(studentLogsMap)) {
-      if (sl && sl.id && !await isDeleted(sl.child_id) && !await isDeleted(sl.van_id)) {
-        stlTasks.push(() => insertStl.run(sl.id, sl.child_id, sl.child_name || 'Student', sl.parent_id || null, sl.van_id || '', sl.van_label || '', sl.driver_name || '', sl.event_type, sl.location_type || '', sl.trip_period || '', sl.marked_by || '', sl.timestamp));
+      if (sl && sl.id && !deletedIds.has(sl.child_id) && !deletedIds.has(sl.van_id)) {
+        stlRows.push([sl.id, sl.child_id, sl.child_name || 'Student', sl.parent_id || null, sl.van_id || '', sl.van_label || '', sl.driver_name || '', sl.event_type, sl.location_type || '', sl.trip_period || '', sl.marked_by || '', sl.timestamp]);
       }
     }
-    await runInChunks(stlTasks);
+    await runBatch(
+      `INSERT OR IGNORE INTO student_transit_logs (id, child_id, child_name, parent_id, van_id, van_label, driver_name, event_type, location_type, trip_period, marked_by, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      stlRows
+    );
   }
 
   if (usersMap) {
-    const upsertUser = db.prepare(`
+    const userRows = [];
+    for (const u of Object.values(usersMap)) {
+      if (u && u.id && !deletedIds.has(u.id)) {
+        userRows.push([u.id, u.username || u.email, u.email || u.username, u.password_hash, u.role || 'user', u.display_name || '', u.phone || '', u.blocked || 0, u.pin || null, u.created_at || new Date().toISOString()]);
+      }
+    }
+    await runBatch(`
       INSERT INTO users (id, username, email, password_hash, role, display_name, phone, blocked, pin, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
@@ -976,14 +983,7 @@ async function restoreFromFirebase() {
         phone = excluded.phone,
         blocked = excluded.blocked,
         pin = COALESCE(excluded.pin, users.pin)
-    `);
-    const userTasks = [];
-    for (const u of Object.values(usersMap)) {
-      if (u && u.id && !await isDeleted(u.id)) {
-        userTasks.push(() => upsertUser.run(u.id, u.username || u.email, u.email || u.username, u.password_hash, u.role || 'user', u.display_name || '', u.phone || '', u.blocked || 0, u.pin || null, u.created_at || new Date().toISOString()));
-      }
-    }
-    await runInChunks(userTasks);
+    `, userRows);
     console.log('[CampusRide] Cloud sync: Users verified from Firebase.');
   }
 
@@ -992,14 +992,24 @@ async function restoreFromFirebase() {
     const localDrivers = await db.prepare('SELECT id, label FROM drivers').all();
     for (const ld of localDrivers) {
       const hasActiveProfile = await db.prepare('SELECT id FROM driver_profiles WHERE selected_van_id = ?').get(ld.id);
-      if ((!fbIds.has(ld.id) && !hasActiveProfile) || await isDeleted(ld.id)) {
+      if ((!fbIds.has(ld.id) && !hasActiveProfile) || deletedIds.has(ld.id)) {
         console.log(`[CampusRide Cloud Sync] Purging deleted driver from local SQLite: ${ld.label} (${ld.id})`);
         await db.prepare('DELETE FROM drivers WHERE id = ?').run(ld.id);
         await db.prepare('DELETE FROM van_locations WHERE van_id = ?').run(ld.id);
       }
     }
 
-    const upsertDriver = db.prepare(`
+    const driverRows = [];
+    for (const d of Object.values(driversMap)) {
+      if (d && d.id && !deletedIds.has(d.id)) {
+        driverRows.push([
+          d.id, d.label, d.type || 'staff', d.driver_name || '', d.license_number || '',
+          d.van_no || '', d.phone || '', d.vehicle_type || 'walk_in', d.raw_data || '',
+          d.created_at || new Date().toISOString()
+        ]);
+      }
+    }
+    await runBatch(`
       INSERT INTO drivers (id, label, type, driver_name, license_number, van_no, phone, vehicle_type, raw_data, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
@@ -1009,30 +1019,18 @@ async function restoreFromFirebase() {
         van_no = excluded.van_no,
         phone = excluded.phone,
         vehicle_type = excluded.vehicle_type
-    `);
-    const driverTasks = [];
-    for (const d of Object.values(driversMap)) {
-      if (d && d.id && !await isDeleted(d.id)) {
-        driverTasks.push(() => upsertDriver.run(
-          d.id,
-          d.label,
-          d.type || 'staff',
-          d.driver_name || '',
-          d.license_number || '',
-          d.van_no || '',
-          d.phone || '',
-          d.vehicle_type || 'walk_in',
-          d.raw_data || '',
-          d.created_at || new Date().toISOString()
-        ));
-      }
-    }
-    await runInChunks(driverTasks);
+    `, driverRows);
     console.log('[CampusRide Cloud Sync] Reconciled all drivers & staff from Firebase Cloud.');
   }
 
   if (dpMap) {
-    const upsertDp = db.prepare(`
+    const dpRows = [];
+    for (const dp of Object.values(dpMap)) {
+      if (dp && dp.id && !deletedIds.has(dp.user_id) && !deletedIds.has(dp.selected_van_id)) {
+        dpRows.push([dp.id, dp.user_id, dp.name || '', dp.phone || '', dp.selected_van_id || null, dp.selected_van_label || null]);
+      }
+    }
+    await runBatch(`
       INSERT INTO driver_profiles (id, user_id, name, phone, selected_van_id, selected_van_label)
       VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
@@ -1040,18 +1038,17 @@ async function restoreFromFirebase() {
         phone = excluded.phone,
         selected_van_id = excluded.selected_van_id,
         selected_van_label = excluded.selected_van_label
-    `);
-    const dpTasks = [];
-    for (const dp of Object.values(dpMap)) {
-      if (dp && dp.id && !await isDeleted(dp.user_id) && !await isDeleted(dp.selected_van_id)) {
-        dpTasks.push(() => upsertDp.run(dp.id, dp.user_id, dp.name || '', dp.phone || '', dp.selected_van_id || null, dp.selected_van_label || null));
-      }
-    }
-    await runInChunks(dpTasks);
+    `, dpRows);
   }
 
   if (parentsMap) {
-    const upsertPar = db.prepare(`
+    const parRows = [];
+    for (const p of Object.values(parentsMap)) {
+      if (p && p.id && !deletedIds.has(p.user_id)) {
+        parRows.push([p.id, p.user_id, p.name || '', p.phone || '', p.address || '', p.address_lat || 0, p.address_lng || 0, p.selected_van_id || null, p.selected_van_label || null]);
+      }
+    }
+    await runBatch(`
       INSERT INTO parents (id, user_id, name, phone, address, address_lat, address_lng, selected_van_id, selected_van_label)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
@@ -1062,32 +1059,30 @@ async function restoreFromFirebase() {
         address_lng = CASE WHEN excluded.address_lng != 0 THEN excluded.address_lng ELSE parents.address_lng END,
         selected_van_id = excluded.selected_van_id,
         selected_van_label = excluded.selected_van_label
-    `);
-    const parTasks = [];
-    for (const p of Object.values(parentsMap)) {
-      if (p && p.id && !await isDeleted(p.user_id)) {
-        parTasks.push(() => upsertPar.run(p.id, p.user_id, p.name || '', p.phone || '', p.address || '', p.address_lat || 0, p.address_lng || 0, p.selected_van_id || null, p.selected_van_label || null));
-      }
-    }
-    await runInChunks(parTasks);
+    `, parRows);
   }
 
   if (childrenMap) {
-    const insertChild = db.prepare(`
-      INSERT OR IGNORE INTO children (id, parent_id, name, van_id, van_label, created_at)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
-    const childTasks = [];
+    const childRows = [];
     for (const c of Object.values(childrenMap)) {
-      if (c && c.id && !await isDeleted(c.parent_id)) {
-        childTasks.push(() => insertChild.run(c.id, c.parent_id, c.name, c.van_id || null, c.van_label || null, c.created_at || new Date().toISOString()));
+      if (c && c.id && !deletedIds.has(c.parent_id)) {
+        childRows.push([c.id, c.parent_id, c.name, c.van_id || null, c.van_label || null, c.created_at || new Date().toISOString()]);
       }
     }
-    await runInChunks(childTasks);
+    await runBatch(`
+      INSERT OR IGNORE INTO children (id, parent_id, name, van_id, van_label, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `, childRows);
   }
 
   if (pushSubsMap) {
-    const upsertPush = db.prepare(`
+    const pushRows = [];
+    for (const ps of Object.values(pushSubsMap)) {
+      if (ps && ps.id && ps.user_id && ps.endpoint && ps.p256dh && ps.auth && !deletedIds.has(ps.user_id)) {
+        pushRows.push([ps.id, ps.user_id, ps.role || 'parent', ps.endpoint, ps.p256dh, ps.auth, ps.user_agent || '', ps.created_at || new Date().toISOString()]);
+      }
+    }
+    await runBatch(`
       INSERT INTO push_subscriptions (id, user_id, role, endpoint, p256dh, auth, user_agent, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(endpoint) DO UPDATE SET
@@ -1096,18 +1091,24 @@ async function restoreFromFirebase() {
         p256dh = excluded.p256dh,
         auth = excluded.auth,
         user_agent = excluded.user_agent
-    `);
-    const pushTasks = [];
-    for (const ps of Object.values(pushSubsMap)) {
-      if (ps && ps.id && ps.user_id && ps.endpoint && ps.p256dh && ps.auth && !await isDeleted(ps.user_id)) {
-        pushTasks.push(() => upsertPush.run(ps.id, ps.user_id, ps.role || 'parent', ps.endpoint, ps.p256dh, ps.auth, ps.user_agent || '', ps.created_at || new Date().toISOString()));
-      }
-    }
-    await runInChunks(pushTasks);
+    `, pushRows);
   }
 
   if (vanTripStateMap) {
-    const upsertVts = db.prepare(`
+    const vtsRows = [];
+    for (const vts of Object.values(vanTripStateMap)) {
+      if (vts && vts.van_id && !deletedIds.has(vts.van_id)) {
+        const phase = vts.current_phase === 'afternoon' ? 'afternoon' : 'morning';
+        const ts = vts.updated_at || new Date().toISOString();
+        vtsRows.push([
+          vts.van_id, phase, vts.cycle_started_at || ts, vts.phase_changed_at || ts,
+          typeof vts.absent_child_ids === 'string' ? vts.absent_child_ids : '[]',
+          ts, vts.journey_active ? 1 : 0, vts.journey_phase || null,
+          vts.journey_started_at || null, vts.journey_ended_at || null
+        ]);
+      }
+    }
+    await runBatch(`
       INSERT INTO van_trip_state (van_id, current_phase, cycle_started_at, phase_changed_at, absent_child_ids, updated_at, journey_active, journey_phase, journey_started_at, journey_ended_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(van_id) DO UPDATE SET
@@ -1120,31 +1121,23 @@ async function restoreFromFirebase() {
         journey_started_at = CASE WHEN excluded.updated_at > van_trip_state.updated_at THEN excluded.journey_started_at ELSE van_trip_state.journey_started_at END,
         journey_ended_at = CASE WHEN excluded.updated_at > van_trip_state.updated_at THEN excluded.journey_ended_at ELSE van_trip_state.journey_ended_at END,
         updated_at = CASE WHEN excluded.updated_at > van_trip_state.updated_at THEN excluded.updated_at ELSE van_trip_state.updated_at END
-    `);
-    const vtsTasks = [];
-    for (const vts of Object.values(vanTripStateMap)) {
-      if (vts && vts.van_id && !await isDeleted(vts.van_id)) {
-        const phase = vts.current_phase === 'afternoon' ? 'afternoon' : 'morning';
-        const ts = vts.updated_at || new Date().toISOString();
-        vtsTasks.push(() => upsertVts.run(
-          vts.van_id,
-          phase,
-          vts.cycle_started_at || ts,
-          vts.phase_changed_at || ts,
-          typeof vts.absent_child_ids === 'string' ? vts.absent_child_ids : '[]',
-          ts,
-          vts.journey_active ? 1 : 0,
-          vts.journey_phase || null,
-          vts.journey_started_at || null,
-          vts.journey_ended_at || null
-        ));
-      }
-    }
-    await runInChunks(vtsTasks);
+    `, vtsRows);
   }
 
   if (vanRequestsMap) {
-    const upsertVr = db.prepare(`
+    const vrRows = [];
+    for (const vr of Object.values(vanRequestsMap)) {
+      if (vr && vr.id && !deletedIds.has(vr.id) && !deletedIds.has(vr.parent_id)) {
+        vrRows.push([
+          vr.id, vr.parent_id, vr.parent_name || '', vr.parent_phone || '', vr.parent_address || '',
+          vr.address_lat || 0, vr.address_lng || 0, vr.child_name || '', vr.status || 'pending',
+          vr.approved_van_id || null, vr.approved_van_label || null, vr.approved_driver_name || null,
+          typeof vr.declined_van_ids === 'string' ? vr.declined_van_ids : '[]',
+          vr.total_drivers || 0, vr.created_at || new Date().toISOString(), vr.updated_at || new Date().toISOString()
+        ]);
+      }
+    }
+    await runBatch(`
       INSERT INTO van_requests (id, parent_id, parent_name, parent_phone, parent_address, address_lat, address_lng, child_name, status, approved_van_id, approved_van_label, approved_driver_name, declined_van_ids, total_drivers, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
@@ -1155,38 +1148,24 @@ async function restoreFromFirebase() {
         declined_van_ids = CASE WHEN excluded.updated_at > van_requests.updated_at THEN excluded.declined_van_ids ELSE van_requests.declined_van_ids END,
         total_drivers = CASE WHEN excluded.updated_at > van_requests.updated_at THEN excluded.total_drivers ELSE van_requests.total_drivers END,
         updated_at = CASE WHEN excluded.updated_at > van_requests.updated_at THEN excluded.updated_at ELSE van_requests.updated_at END
-    `);
-    const vrTasks = [];
-    for (const vr of Object.values(vanRequestsMap)) {
-      if (vr && vr.id && !await isDeleted(vr.id) && !await isDeleted(vr.parent_id)) {
-        vrTasks.push(() => upsertVr.run(
-          vr.id, vr.parent_id, vr.parent_name || '', vr.parent_phone || '', vr.parent_address || '',
-          vr.address_lat || 0, vr.address_lng || 0, vr.child_name || '', vr.status || 'pending',
-          vr.approved_van_id || null, vr.approved_van_label || null, vr.approved_driver_name || null,
-          typeof vr.declined_van_ids === 'string' ? vr.declined_van_ids : '[]',
-          vr.total_drivers || 0, vr.created_at || new Date().toISOString(), vr.updated_at || new Date().toISOString()
-        ));
-      }
-    }
-    await runInChunks(vrTasks);
+    `, vrRows);
   }
 
   if (appReviewsMap) {
-    const insertRev = db.prepare(`
-      INSERT OR IGNORE INTO app_reviews (id, user_id, user_name, user_role, rating, comment, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
-    const revTasks = [];
+    const revRows = [];
     for (const r of Object.values(appReviewsMap)) {
-      if (r && r.id && !await isDeleted(r.id)) {
-        revTasks.push(() => insertRev.run(
+      if (r && r.id && !deletedIds.has(r.id)) {
+        revRows.push([
           r.id, r.user_id || '', r.user_name || 'User', r.user_role || 'parent',
           Math.max(1, Math.min(5, parseInt(r.rating || 5, 10) || 5)),
           r.comment || '', r.created_at || new Date().toISOString()
-        ));
+        ]);
       }
     }
-    await runInChunks(revTasks);
+    await runBatch(`
+      INSERT OR IGNORE INTO app_reviews (id, user_id, user_name, user_role, rating, comment, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `, revRows);
   }
 
   await reconcileDriverAccountsToRegistry(true);
@@ -1335,6 +1314,13 @@ function phonesMatch(dbPhone, inputPhone) {
 }
 
 async function initDatabase() {
+  let schemaReady = false;
+  try {
+    const schemaRow = await db.prepare("SELECT value FROM app_meta WHERE key = 'schema_v1'").get();
+    schemaReady = Boolean(schemaRow && schemaRow.value === '1');
+  } catch (e) {}
+
+  if (!schemaReady) {
   await db.exec(`
     PRAGMA journal_mode = WAL;
 
@@ -1560,6 +1546,10 @@ async function initDatabase() {
   try { await db.exec(`ALTER TABLE van_locations ADD COLUMN speed REAL DEFAULT 0;`); } catch (e) {}
   try { await db.exec(`ALTER TABLE van_locations ADD COLUMN heading REAL DEFAULT 0;`); } catch (e) {}
   try { await db.exec(`ALTER TABLE van_locations ADD COLUMN journey_phase TEXT;`); } catch (e) {}
+  try {
+    await db.prepare("INSERT INTO app_meta (key, value) VALUES ('schema_v1', '1') ON CONFLICT(key) DO UPDATE SET value = '1'").run();
+  } catch (e) {}
+  }
 
   // Restore snapshot if needed
   await restoreBackupJson();
@@ -6728,7 +6718,10 @@ async function handleRequest(req, res) {
 
 async function vercelHandler(req, res) {
   try {
-    await ensureReady();
+    const reqUrl = String(req.url || '');
+    if (reqUrl.startsWith('/api/') || reqUrl === '/health') {
+      await ensureReady();
+    }
     return await handleRequest(req, res);
   } catch (err) {
     console.error('[Vercel Handler Error]', err);
