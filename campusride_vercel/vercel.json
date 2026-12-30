@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/apk", "destination": "/apk.html" },
+    { "source": "/exe", "destination": "/exe.html" },
+    { "source": "/parent/mobile", "destination": "/parent-mobile.html" },
+    { "source": "/driver/mobile", "destination": "/driver-mobile.html" },
+    { "source": "/staff/mobile", "destination": "/staff-mobile.html" },
+    { "source": "/admin/mobile", "destination": "/admin-mobile.html" },
+    { "source": "/parent", "destination": "/parent.html" },
+    { "source": "/driver", "destination": "/driver.html" },
+    { "source": "/staff", "destination": "/staff.html" },
+    { "source": "/admin", "destination": "/admin.html" }
+  ]
+}
