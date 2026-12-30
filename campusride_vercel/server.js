@@ -2450,6 +2450,10 @@ async function handleRequest(req, res) {
     : req.url;
   const urlObj = new URL(rawUrl || '/', `http://${req.headers.host || 'localhost'}`);
   let pathname = urlObj.pathname;
+  if (pathname === '/api/index.js' && urlObj.searchParams.get('__path')) {
+    pathname = urlObj.searchParams.get('__path');
+    urlObj.searchParams.delete('__path');
+  }
   if (pathname.length > 1 && pathname.endsWith('/') && pathname.startsWith('/api/')) {
     pathname = pathname.slice(0, -1);
   }
