@@ -125,7 +125,7 @@ function sendSingleWebPush(subRow, payloadObj) {
 
       const req = https.request(options, (res) => {
         res.resume();
-        res.on('end', () => {
+        res.on('end', async () => {
           if (res.statusCode === 404 || res.statusCode === 410) {
             // Remove expired/uninstalled browser subscription
             try {
@@ -390,7 +390,7 @@ async function sendSingleFcmPush(subRow, payloadObj) {
         (res) => {
           let respBody = '';
           res.on('data', c => { respBody += c; });
-          res.on('end', () => {
+          res.on('end', async () => {
             if (res.statusCode === 404 || (res.statusCode === 400 && respBody.includes('UNREGISTERED'))) {
               try {
                 await db.prepare('DELETE FROM push_subscriptions WHERE id = ? OR endpoint = ?').run(subRow.id, subRow.endpoint);
@@ -5699,7 +5699,7 @@ async function handleRequest(req, res) {
         }
         const van = vans[0] || null;
 
-        const enrichedChildren = childrenRows.map(ch => {
+        const enrichedChildren = await Promise.all(childrenRows.map(async ch => {
           const lastLog = await db.prepare(`
             SELECT event_type, location_type, timestamp 
             FROM student_transit_logs 
@@ -5712,7 +5712,7 @@ async function handleRequest(req, res) {
             last_location_type: lastLog ? (lastLog.location_type || '') : '',
             last_event_time: lastLog ? lastLog.timestamp : null
           };
-        });
+        }));
 
         const pickupDropLogs = await db.prepare(`
           SELECT id, child_id, child_name, parent_id, van_id, van_label, driver_name, event_type, location_type, marked_by, timestamp
@@ -6031,7 +6031,7 @@ async function handleRequest(req, res) {
         const { tripState: vanTripState } = await evaluateAndAdvanceVanTrip(vanId, nowIso);
         const absentSet = new Set(vanTripState.absentChildIds || []);
 
-        const students = rows.map(st => {
+        const students = await Promise.all(rows.map(async st => {
           const latest = await db.prepare(`
             SELECT event_type, location_type, trip_period, timestamp
             FROM student_transit_logs
@@ -6065,7 +6065,7 @@ async function handleRequest(req, res) {
             afternoon_picked_up_at: aPicked ? aPicked.timestamp : null,
             afternoon_dropped_at: aDropped ? aDropped.timestamp : null
           };
-        });
+        }));
 
         return sendJson(res, 200, {
           students,
