@@ -75,10 +75,10 @@
     if (modelsPromise) return modelsPromise;
 
     modelsPromise = (async () => {
-      if (onProgress) onProgress('⏳ Loading AI Runtime...');
+      if (onProgress) onProgress('⏳ Preparing Scanner...');
       const ort = await ensureOrtLoaded();
 
-      if (onProgress) onProgress('⏳ Loading AI Plate Detector & OCR (~18 MB, cached)...');
+      if (onProgress) onProgress('⏳ Downloading Scanner Data (first time only)...');
       const [yoloBuf, recBuf, keysRes] = await Promise.all([
         fetchCachedArrayBuffer('/models/yolo-plate.onnx'),
         fetchCachedArrayBuffer('/models/ppocr-rec.onnx'),
@@ -87,7 +87,7 @@
       if (!keysRes.ok) throw new Error('Failed to load ppocr-keys.json');
       recKeys = await keysRes.json();
 
-      if (onProgress) onProgress('⏳ Initializing Neural Engine...');
+      if (onProgress) onProgress('⏳ Starting Scanner...');
       const opts = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
       [yoloSession, recSession] = await Promise.all([
         ort.InferenceSession.create(yoloBuf, opts),
@@ -105,14 +105,18 @@
     return modelsPromise;
   }
 
-  // Reusable offscreen canvases for zero-GC speed
+  // Reusable offscreen canvases & buffers for zero-GC speed
   const yoloCanvas = document.createElement('canvas');
   yoloCanvas.width = 384;
   yoloCanvas.height = 384;
   const yoloCtx = yoloCanvas.getContext('2d', { willReadFrequently: true });
+  const yoloInputData = new Float32Array(3 * 384 * 384);
 
   const cropCanvas = document.createElement('canvas');
   const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
+
+  const lineCanvas = document.createElement('canvas');
+  const lineCtx = lineCanvas.getContext('2d', { willReadFrequently: true });
 
   const recCanvas = document.createElement('canvas');
   const recCtx = recCanvas.getContext('2d', { willReadFrequently: true });
@@ -124,17 +128,16 @@
 
     // RGB CHW [1, 3, 384, 384] normalized to [0..1]
     const totalPx = 384 * 384;
-    const tensorData = new Float32Array(3 * totalPx);
     for (let p = 0; p < totalPx; p++) {
       const i = p * 4;
-      tensorData[p] = imgData[i] / 255.0;
-      tensorData[totalPx + p] = imgData[i + 1] / 255.0;
-      tensorData[2 * totalPx + p] = imgData[i + 2] / 255.0;
+      yoloInputData[p] = imgData[i] / 255.0;
+      yoloInputData[totalPx + p] = imgData[i + 1] / 255.0;
+      yoloInputData[2 * totalPx + p] = imgData[i + 2] / 255.0;
     }
 
     const inputName = yoloSession.inputNames[0];
     const outputName = yoloSession.outputNames[0];
-    const inputTensor = new ort.Tensor('float32', tensorData, [1, 3, 384, 384]);
+    const inputTensor = new ort.Tensor('float32', yoloInputData, [1, 3, 384, 384]);
     const outMap = await yoloSession.run({ [inputName]: inputTensor });
     const out = outMap[outputName];
     const data = out.data;
@@ -167,7 +170,7 @@
     const recH = 48;
     const ratio = w / h;
     const resizedW = Math.min(320, Math.max(24, Math.ceil(recH * ratio)));
-    const recW = Math.max(320, resizedW);
+    const recW = Math.min(320, Math.max(128, Math.ceil(resizedW / 32) * 32));
 
     recCanvas.width = recW;
     recCanvas.height = recH;
@@ -250,7 +253,7 @@
     const W = srcCanvas.width;
     const H = srcCanvas.height;
 
-    for (let bi = 0; bi < Math.min(2, boxes.length); bi++) {
+    for (let bi = 0; bi < 1; bi++) {
       const b = boxes[bi];
       const bw = (b.x2 - b.x1) * W;
       const bh = (b.y2 - b.y1) * H;
@@ -285,14 +288,13 @@
         const botY = Math.max(0, Math.round(ch * 0.44));
         const botH = Math.max(12, ch - botY);
 
-        const lineCanvas = document.createElement('canvas');
         lineCanvas.width = cw;
         lineCanvas.height = topH;
-        lineCanvas.getContext('2d').drawImage(srcCanvas, sx, sy, cw, topH, 0, 0, cw, topH);
+        lineCtx.drawImage(srcCanvas, sx, sy, cw, topH, 0, 0, cw, topH);
         const topRes = await recognizeCrop(lineCanvas);
 
         lineCanvas.height = botH;
-        lineCanvas.getContext('2d').drawImage(srcCanvas, sx, sy + botY, cw, botH, 0, 0, cw, botH);
+        lineCtx.drawImage(srcCanvas, sx, sy + botY, cw, botH, 0, 0, cw, botH);
         const botRes = await recognizeCrop(lineCanvas);
 
         const combined = `${topRes.text} ${botRes.text}`;

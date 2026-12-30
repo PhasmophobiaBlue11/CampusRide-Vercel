@@ -166,7 +166,7 @@ def start_mobile_bridge_tunnel():
                     print(f"[CampusRide Python Bridge] Mobile Tunnel Active: {tunnel_url}")
                     try:
                         req = urllib.request.Request(
-                            "https://campusride.vercel.app/api/scanner/python-bridge",
+                            "https://bvmcampusride.vercel.app/api/scanner/python-bridge",
                             data=json.dumps({"url": tunnel_url}).encode(),
                             headers={"Content-Type": "application/json"}
                         )
