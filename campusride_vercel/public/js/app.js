@@ -167,7 +167,7 @@
 
         appEl.innerHTML = `
           <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative z-10">
-            <div class="w-full max-w-lg rounded-[28px] p-6 sm:p-8 text-center animate-fade-in-up space-y-6 relative overflow-hidden" style="background:linear-gradient(160deg,rgba(15,23,42,0.97) 0%,rgba(30,41,59,0.96) 100%);border:1px solid rgba(148,163,184,0.22);box-shadow:0 24px 60px -15px rgba(15,23,42,0.55),inset 0 1px 0 rgba(255,255,255,0.12);">
+            <div class="w-full max-w-lg rounded-3xl p-6 sm:p-8 text-center animate-fade-in-up space-y-6 relative overflow-hidden" style="border-radius:26px;background:linear-gradient(160deg,rgba(15,23,42,0.97) 0%,rgba(30,41,59,0.96) 100%);border:1px solid rgba(148,163,184,0.22);box-shadow:0 24px 60px -15px rgba(15,23,42,0.55),inset 0 1px 0 rgba(255,255,255,0.12);">
               <div style="position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.22) 0%,transparent 70%);pointer-events:none;"></div>
               <div class="relative space-y-3">
                 <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl shadow-lg" style="background:linear-gradient(135deg,#2563eb 0%,#06b6d4 100%);box-shadow:0 10px 25px -5px rgba(37,99,235,0.55);">

@@ -198,7 +198,7 @@ class StaffHomePage {
     return `
       <div class="max-w-6xl mx-auto px-4 py-6 space-y-6 animate-fade-in-up">
         <!-- Bold Dark-Glass Gate Command Hero -->
-        <div class="rounded-[24px] p-5 sm:p-6 text-white relative overflow-hidden" style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#064e3b 100%);border:1px solid rgba(52,211,153,0.28);box-shadow:0 20px 44px -14px rgba(15,23,42,0.55);">
+        <div class="rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden" style="border-radius:22px;background:linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#064e3b 100%);border:1px solid rgba(52,211,153,0.28);box-shadow:0 16px 38px -12px rgba(15,23,42,0.40);">
           <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,0.25) 0%,transparent 70%);pointer-events:none;"></div>
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-white/10 relative">
             <div class="flex items-center gap-2.5">
@@ -278,34 +278,45 @@ class StaffHomePage {
                 🚘
               </div>
               <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white mb-1.5">Number Plate Scanner</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">HD plate OCR for registered vans, autos, parent cars & visitors.</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">Scan registered vans, autos, parent cars & visitor plates.</p>
+            </div>
+            <div class="mt-4 text-xs font-extrabold text-amber-600 dark:text-amber-400">Open Scanner →</div>
           </a>
 
-          <a href="#/info-scanner" class="cr-card p-5 no-underline text-inherit group hover:border-indigo-500 transition">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
-              ℹ️
+          <a href="#/info-scanner" class="cr-card p-5 sm:p-6 no-underline text-inherit group hover:border-indigo-500 transition flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition shadow-md shadow-indigo-500/25">
+                ℹ️
+              </div>
+              <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white mb-1.5">Info QR Scanner</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">Scan driver info QR to verify if van arrived, left, or not yet entered.</p>
             </div>
-            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1">Info QR Scanner</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Scan driver info QR to verify if van arrived, left, or not yet entered.</p>
+            <div class="mt-4 text-xs font-extrabold text-indigo-600 dark:text-indigo-400">Check Status →</div>
           </a>
 
-          <a href="#/live-map" class="cr-card p-5 no-underline text-inherit group hover:border-emerald-500 transition">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
-              🗺️
+          <a href="#/live-map" class="cr-card p-5 sm:p-6 no-underline text-inherit group hover:border-emerald-500 transition flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition shadow-md shadow-teal-500/25">
+                🗺️
+              </div>
+              <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
+                <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white">Live Fleet Map</h3>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-[9px] font-black uppercase">Live GPS</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">View real-time GPS location of every driver & transit van.</p>
             </div>
-            <div class="flex items-center gap-1.5 mb-1">
-              <h3 class="font-bold text-base text-slate-900 dark:text-white">Live Driver Fleet Map</h3>
-              <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-[9px] font-black uppercase">Live GPS</span>
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">View real-time GPS location of every driver & transit van on the campus map.</p>
+            <div class="mt-4 text-xs font-extrabold text-teal-600 dark:text-teal-400">Open Map →</div>
           </a>
 
-          <a href="#/van-register" class="cr-card p-5 no-underline text-inherit group hover:border-amber-500 transition">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
-              📋
+          <a href="#/van-register" class="cr-card p-5 sm:p-6 no-underline text-inherit group hover:border-amber-500 transition flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition shadow-md shadow-purple-500/25">
+                📋
+              </div>
+              <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white mb-1.5">Daily Log Register</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">Separated audit logs for Drivers & Staff (Entry/Exit and Journeys).</p>
             </div>
-            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1">Daily Log Register</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Separated audit logs for Drivers & Staff (Entry/Exit and Journeys).</p>
+            <div class="mt-4 text-xs font-extrabold text-purple-600 dark:text-purple-400">View Logs →</div>
           </a>
         </div>
 
