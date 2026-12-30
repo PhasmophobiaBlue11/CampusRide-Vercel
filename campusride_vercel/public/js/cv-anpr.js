@@ -372,17 +372,17 @@
     octx.drawImage(work, border, border);
 
     // Otsu global threshold pass (crisp on white HSRP & yellow commercial plates)
-    const hist = new Int32Array(256);
-    for (let p = 0; p < n; p++) hist[Math.max(0, Math.min(255, Math.round(sharp[p])))]++;
+    const otsuHist = new Int32Array(256);
+    for (let p = 0; p < n; p++) otsuHist[Math.max(0, Math.min(255, Math.round(sharp[p])))]++;
     let totalSum = 0;
-    for (let t = 0; t < 256; t++) totalSum += t * hist[t];
+    for (let t = 0; t < 256; t++) totalSum += t * otsuHist[t];
     let sumB = 0, wB = 0, maxVar = 0, otsuT = 128;
     for (let t = 0; t < 256; t++) {
-      wB += hist[t];
+      wB += otsuHist[t];
       if (wB === 0) continue;
       const wF = n - wB;
       if (wF === 0) break;
-      sumB += t * hist[t];
+      sumB += t * otsuHist[t];
       const mB = sumB / wB;
       const mF = (totalSum - sumB) / wF;
       const between = wB * wF * (mB - mF) * (mB - mF);

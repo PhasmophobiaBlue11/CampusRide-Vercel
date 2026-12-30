@@ -166,61 +166,65 @@
         const linkSuffix = (pathnameLower === '/mobile' || pathnameLower === '/mobile/') ? '/mobile' : '';
 
         appEl.innerHTML = `
-          <div class="min-h-screen flex items-center justify-center p-4 relative z-10">
-            <div class="cr-card w-full max-w-md p-6 sm:p-8 text-center animate-fade-in-up space-y-6">
-              <div class="w-16 h-16 mx-auto rounded-3xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center text-3xl shadow-sm border border-slate-200 dark:border-slate-700">
-                🔒
-              </div>
-              <div class="space-y-1.5">
-                <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Please Specify Role</h1>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto">
-                  No role was specified in the URL. Please specify your role in the URL or select a portal below to open the site:
+          <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative z-10">
+            <div class="w-full max-w-lg rounded-[28px] p-6 sm:p-8 text-center animate-fade-in-up space-y-6 relative overflow-hidden" style="background:linear-gradient(160deg,rgba(15,23,42,0.97) 0%,rgba(30,41,59,0.96) 100%);border:1px solid rgba(148,163,184,0.22);box-shadow:0 24px 60px -15px rgba(15,23,42,0.55),inset 0 1px 0 rgba(255,255,255,0.12);">
+              <div style="position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.22) 0%,transparent 70%);pointer-events:none;"></div>
+              <div class="relative space-y-3">
+                <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl shadow-lg" style="background:linear-gradient(135deg,#2563eb 0%,#06b6d4 100%);box-shadow:0 10px 25px -5px rgba(37,99,235,0.55);">
+                  🚌
+                </div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest" style="background:rgba(56,189,248,0.12);color:#7dd3fc;border:1px solid rgba(56,189,248,0.25);">
+                  <span>✨</span><span>CampusRide Transit</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Please Specify Role</h1>
+                <p class="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto">
+                  Select your portal below to launch your dedicated workspace:
                 </p>
               </div>
 
-              <div class="space-y-3 text-left">
-                <a href="/driver${linkSuffix}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%);color:#ffffff;text-decoration:none;border:1px solid rgba(253,224,71,0.5);border-bottom:4px solid #92400e;box-shadow:0 8px 18px rgba(217,119,6,0.28);" class="active:scale-[0.98] transition group">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span style="width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🚌</span>
-                    <div class="min-w-0">
-                      <div class="text-sm font-black text-white leading-tight">Driver Portal</div>
-                      <div class="text-[11px] text-amber-50 font-semibold mt-0.5">Students pickup & drop console</div>
-                    </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left relative">
+                <a href="/driver${linkSuffix}" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(145deg,rgba(245,158,11,0.18) 0%,rgba(217,119,6,0.08) 100%);border:1px solid rgba(251,191,36,0.35);text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,0.35);" class="hover:scale-[1.02] active:scale-[0.98] transition">
+                  <div class="flex items-center justify-between">
+                    <span style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 14px rgba(217,119,6,0.4);">🚌</span>
+                    <span style="background:rgba(251,191,36,0.16);color:#fcd34d;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;font-family:monospace;">/driver${linkSuffix} →</span>
                   </div>
-                  <span style="background:rgba(0,0,0,0.18);color:#ffffff;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;font-family:monospace;white-space:nowrap;">/driver${linkSuffix} →</span>
+                  <div>
+                    <div class="text-sm font-black text-white leading-tight">Driver Portal</div>
+                    <div class="text-[11px] text-slate-300 font-medium mt-1">Students pickup & drop console</div>
+                  </div>
                 </a>
 
-                <a href="/parent${linkSuffix}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);color:#ffffff;text-decoration:none;border:1px solid rgba(147,197,253,0.45);border-bottom:4px solid #1e3a8a;box-shadow:0 8px 18px rgba(37,99,235,0.28);" class="active:scale-[0.98] transition group">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span style="width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">👨‍👩‍👧</span>
-                    <div class="min-w-0">
-                      <div class="text-sm font-black text-white leading-tight">Parent Portal</div>
-                      <div class="text-[11px] text-blue-100 font-semibold mt-0.5">Student transit status & safety</div>
-                    </div>
+                <a href="/parent${linkSuffix}" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(145deg,rgba(59,130,246,0.20) 0%,rgba(37,99,235,0.08) 100%);border:1px solid rgba(96,165,250,0.38);text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,0.35);" class="hover:scale-[1.02] active:scale-[0.98] transition">
+                  <div class="flex items-center justify-between">
+                    <span style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 14px rgba(37,99,235,0.45);">👨‍👩‍👧</span>
+                    <span style="background:rgba(96,165,250,0.16);color:#93c5fd;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;font-family:monospace;">/parent${linkSuffix} →</span>
                   </div>
-                  <span style="background:rgba(0,0,0,0.18);color:#ffffff;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;font-family:monospace;white-space:nowrap;">/parent${linkSuffix} →</span>
+                  <div>
+                    <div class="text-sm font-black text-white leading-tight">Parent Portal</div>
+                    <div class="text-[11px] text-slate-300 font-medium mt-1">Student transit status & safety</div>
+                  </div>
                 </a>
 
-                <a href="/staff${linkSuffix}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#ffffff;text-decoration:none;border:1px solid rgba(110,231,183,0.45);border-bottom:4px solid #065f46;box-shadow:0 8px 18px rgba(5,150,105,0.28);" class="active:scale-[0.98] transition group">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span style="width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🛂</span>
-                    <div class="min-w-0">
-                      <div class="text-sm font-black text-white leading-tight">Gate Security & Staff</div>
-                      <div class="text-[11px] text-emerald-50 font-semibold mt-0.5">Entry/exit pass scanning</div>
-                    </div>
+                <a href="/staff${linkSuffix}" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(145deg,rgba(16,185,129,0.20) 0%,rgba(5,150,105,0.08) 100%);border:1px solid rgba(52,211,153,0.38);text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,0.35);" class="hover:scale-[1.02] active:scale-[0.98] transition">
+                  <div class="flex items-center justify-between">
+                    <span style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 14px rgba(5,150,105,0.45);">🛂</span>
+                    <span style="background:rgba(52,211,153,0.16);color:#6ee7b7;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;font-family:monospace;">/staff${linkSuffix} →</span>
                   </div>
-                  <span style="background:rgba(0,0,0,0.18);color:#ffffff;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;font-family:monospace;white-space:nowrap;">/staff${linkSuffix} →</span>
+                  <div>
+                    <div class="text-sm font-black text-white leading-tight">Gate Security & Staff</div>
+                    <div class="text-[11px] text-slate-300 font-medium mt-1">Entry/exit pass & plate scanning</div>
+                  </div>
                 </a>
 
-                <a href="/admin${linkSuffix}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#9333ea 0%,#7e22ce 100%);color:#ffffff;text-decoration:none;border:1px solid rgba(216,180,254,0.45);border-bottom:4px solid #581c87;box-shadow:0 8px 18px rgba(126,34,206,0.28);" class="active:scale-[0.98] transition group">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span style="width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🛡️</span>
-                    <div class="min-w-0">
-                      <div class="text-sm font-black text-white leading-tight">Master Administrator</div>
-                      <div class="text-[11px] text-purple-100 font-semibold mt-0.5">System administration</div>
-                    </div>
+                <a href="/admin${linkSuffix}" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(145deg,rgba(168,85,247,0.20) 0%,rgba(126,34,206,0.08) 100%);border:1px solid rgba(192,132,252,0.38);text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,0.35);" class="hover:scale-[1.02] active:scale-[0.98] transition">
+                  <div class="flex items-center justify-between">
+                    <span style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7e22ce);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 14px rgba(126,34,206,0.45);">🛡️</span>
+                    <span style="background:rgba(192,132,252,0.16);color:#d8b4fe;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;font-family:monospace;">/admin${linkSuffix} →</span>
                   </div>
-                  <span style="background:rgba(0,0,0,0.18);color:#ffffff;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;font-family:monospace;white-space:nowrap;">/admin${linkSuffix} →</span>
+                  <div>
+                    <div class="text-sm font-black text-white leading-tight">Master Administrator</div>
+                    <div class="text-[11px] text-slate-300 font-medium mt-1">System administration</div>
+                  </div>
                 </a>
               </div>
             </div>
