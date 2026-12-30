@@ -220,13 +220,18 @@ class PlateScannerPage {
     PlateScannerPage.ocrLoadingPromise = (async () => {
       PlateScannerPage.setLiveReadout('⏳ Loading Plate OCR...');
       if (!window.Tesseract) {
-        await new Promise((resolve, reject) => {
+        const loadScript = (src) => new Promise((resolve, reject) => {
           const s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.src = src;
           s.onload = resolve;
-          s.onerror = () => reject(new Error('Could not load Tesseract OCR script.'));
+          s.onerror = reject;
           document.head.appendChild(s);
         });
+        try {
+          await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+        } catch {
+          await loadScript('https://unpkg.com/tesseract.js@5/dist/tesseract.min.js');
+        }
       }
       const worker = await window.Tesseract.createWorker('eng', 1, {
         logger: () => {}
@@ -272,6 +277,13 @@ class PlateScannerPage {
     cloudCanvas.height = targetSize;
     cloudCanvas.getContext('2d').drawImage(videoEl, cloudX, cloudY, cloudW, cloudH, 0, 0, targetSize, targetSize);
     const snapshotJpeg = cloudCanvas.toDataURL('image/jpeg', 0.56);
+
+    // High-resolution square capture (up to 1024x1024) for sharp local CV number plate recognition
+    const cvSize = Math.min(1024, Math.max(720, cloudW));
+    const cvCanvas = document.createElement('canvas');
+    cvCanvas.width = cvSize;
+    cvCanvas.height = cvSize;
+    cvCanvas.getContext('2d').drawImage(videoEl, cloudX, cloudY, cloudW, cloudH, 0, 0, cvSize, cvSize);
 
     // Crop to horizontal plate guide box (78% width x 38% height) for local OCR
     const cropW = Math.round(vw * 0.78);
@@ -334,7 +346,7 @@ class PlateScannerPage {
       ctx.putImageData(imgData, pad, pad);
     } catch {}
 
-    return { ocrCanvas, fullCanvas: cloudCanvas, snapshotJpeg };
+    return { ocrCanvas, fullCanvas: cvCanvas, snapshotJpeg };
   }
 
   static triggerBlurryAlarm(reasonMsg, forceRing = false) {
@@ -685,11 +697,13 @@ class PlateScannerPage {
 
       PlateScannerPage.cvBlurrySince = 0;
 
-      if (isManualTrigger || conf >= 58) {
+      if (isManualTrigger || conf >= 44) {
+        PlateScannerPage.setLiveReadout(`✅ Plate Read: ${plate}`);
         await PlateScannerPage.submitPlate(plate, { snapshot: roi.snapshotJpeg });
         return;
       }
 
+      PlateScannerPage.setLiveReadout(`👁️ Verifying: ${plate}...`);
       // Fast 2-frame consensus within 2.5s for medium-confidence CV reads
       const prev = PlateScannerPage.candidateVotes[plate];
       if (!prev || (nowCv - prev.firstAt) > 2500) {

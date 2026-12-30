@@ -74,24 +74,41 @@
   }
 
   function extractIndianPlateFromOcr(rawText) {
-    const cleaned = String(rawText || '')
-      .toUpperCase()
-      .replace(/\b(IND|1ND|IHD|IN0)\b/g, ' ')
-      .replace(/[^A-Z0-9\s]/g, ' ');
-    const compact = cleaned.replace(/\s+/g, '');
-    if (!compact || compact.length < 7) return null;
+    const rawLines = String(rawText || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const tryCompact = (text) => {
+      const cleaned = String(text || '')
+        .toUpperCase()
+        .replace(/\b(IND|1ND|IHD|IN0)\b/g, ' ')
+        .replace(/[^A-Z0-9\s]/g, ' ');
+      const compact = cleaned.replace(/\s+/g, '');
+      if (!compact || compact.length < 7) return null;
 
-    // Direct strict regex first
-    const direct = compact.match(/[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{4}/g) || [];
-    for (const m of direct) {
-      if (VALID_IN_STATES.has(m.slice(0, 2))) return m;
-    }
+      // Direct strict regex first
+      const direct = compact.match(/[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{4}/g) || [];
+      for (const m of direct) {
+        if (VALID_IN_STATES.has(m.slice(0, 2))) return m;
+      }
 
-    // Sliding window with slot-aware confusion repair (handles 0/O, 1/I, 5/S, 8/B, etc.)
-    for (let len = 10; len >= 8; len--) {
-      for (let i = 0; i <= compact.length - len; i++) {
-        const repaired = repairIndianPlate(compact.slice(i, i + len));
-        if (repaired) return repaired;
+      // Sliding window with slot-aware confusion repair (handles 0/O, 1/I, 5/S, 8/B, etc.)
+      for (let len = 10; len >= 8; len--) {
+        for (let i = 0; i <= compact.length - len; i++) {
+          const repaired = repairIndianPlate(compact.slice(i, i + len));
+          if (repaired) return repaired;
+        }
+      }
+      return null;
+    };
+
+    const fullHit = tryCompact(rawText);
+    if (fullHit) return fullHit;
+
+    // Check individual lines & adjacent 2-line pairs (handles 2-line plates when extra noise line exists)
+    for (let i = 0; i < rawLines.length; i++) {
+      const single = tryCompact(rawLines[i]);
+      if (single) return single;
+      if (i + 1 < rawLines.length) {
+        const pair = tryCompact(rawLines[i] + ' ' + rawLines[i + 1]);
+        if (pair) return pair;
       }
     }
     return null;
