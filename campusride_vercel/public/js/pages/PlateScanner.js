@@ -654,32 +654,55 @@ class PlateScannerPage {
         return;
       }
 
-      // Custom Computer Vision ANPR Engine (CampusRideCV — unlimited, zero external API)
+      // Browser-Native ONNX AI ANPR Engine (YOLOv9 + PP-OCRv4 — unlimited, zero API key, zero PC script)
       const nowCv = Date.now();
       const postLogWaitCv = PlateScannerPage.currentMode === 'auto' ? 250 : 350;
       if (!isManualTrigger && PlateScannerPage.lastLoggedPlate && PlateScannerPage.lastLoggedMode === PlateScannerPage.currentMode && (nowCv - PlateScannerPage.lastLoggedAt) < postLogWaitCv) {
         return;
       }
 
-      const worker = await PlateScannerPage.ensureOcrWorker();
       let plate = null;
       let conf = 0;
       let strongPlateVisible = false;
+      let usedOnnx = false;
 
-      if (window.CampusRideCV && typeof window.CampusRideCV.detectAndRecognize === 'function') {
-        const cvRes = await window.CampusRideCV.detectAndRecognize(roi.fullCanvas, worker);
-        plate = cvRes.plate;
-        conf = cvRes.confidence || 0;
-        strongPlateVisible = Boolean(cvRes.strongPlateVisible);
-      } else {
-        const result = await worker.recognize(roi.ocrCanvas);
-        const rawText = result && result.data ? result.data.text : '';
-        conf = result && result.data ? (Number(result.data.confidence) || 0) : 0;
-        const parsed = PlateScannerPage.extractIndianPlateCandidate(rawText);
-        plate = parsed.valid ? parsed.plate : null;
+      if (window.CampusRideONNX && typeof window.CampusRideONNX.detectAndRecognize === 'function') {
+        try {
+          const onnxRes = await window.CampusRideONNX.detectAndRecognize(roi.fullCanvas, (msg) => {
+            PlateScannerPage.setLiveReadout(msg);
+          });
+          usedOnnx = true;
+          plate = onnxRes.plate;
+          conf = Math.round((Number(onnxRes.confidence) || 0) * 100);
+          strongPlateVisible = Boolean(onnxRes.plateDetected);
+          if (onnxRes.rawText && !plate) {
+            PlateScannerPage.setLiveReadout(`👁️ Reading: ${onnxRes.rawText.slice(0, 14)}...`);
+          }
+        } catch (onnxErr) {
+          console.warn('[ONNX ANPR Fallback -> CV]', onnxErr && onnxErr.message);
+        }
       }
 
-      if (!plate || conf < 18) {
+      if (!usedOnnx) {
+        const worker = await PlateScannerPage.ensureOcrWorker();
+        if (window.CampusRideCV && typeof window.CampusRideCV.detectAndRecognize === 'function') {
+          const cvRes = await window.CampusRideCV.detectAndRecognize(roi.fullCanvas, worker);
+          plate = cvRes.plate;
+          conf = cvRes.confidence || 0;
+          strongPlateVisible = Boolean(cvRes.strongPlateVisible);
+        } else {
+          const result = await worker.recognize(roi.ocrCanvas);
+          const rawText = result && result.data ? result.data.text : '';
+          conf = result && result.data ? (Number(result.data.confidence) || 0) : 0;
+          const parsed = PlateScannerPage.extractIndianPlateCandidate(rawText);
+          plate = parsed.valid ? parsed.plate : null;
+        }
+      }
+
+      const minConf = usedOnnx ? 40 : 18;
+      const instantConf = usedOnnx ? 78 : 44;
+
+      if (!plate || conf < minConf) {
         if (strongPlateVisible) {
           if (!PlateScannerPage.cvBlurrySince) PlateScannerPage.cvBlurrySince = nowCv;
           else if ((nowCv - PlateScannerPage.cvBlurrySince) > 2200) {
@@ -697,14 +720,14 @@ class PlateScannerPage {
 
       PlateScannerPage.cvBlurrySince = 0;
 
-      if (isManualTrigger || conf >= 44) {
+      if (isManualTrigger || conf >= instantConf) {
         PlateScannerPage.setLiveReadout(`✅ Plate Read: ${plate}`);
         await PlateScannerPage.submitPlate(plate, { snapshot: roi.snapshotJpeg });
         return;
       }
 
       PlateScannerPage.setLiveReadout(`👁️ Verifying: ${plate}...`);
-      // Fast 2-frame consensus within 2.5s for medium-confidence CV reads
+      // Fast 2-frame consensus within 2.5s for medium-confidence reads
       const prev = PlateScannerPage.candidateVotes[plate];
       if (!prev || (nowCv - prev.firstAt) > 2500) {
         PlateScannerPage.candidateVotes[plate] = { count: 1, firstAt: nowCv };
@@ -824,7 +847,21 @@ class PlateScannerPage {
     );
     await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
     if (!PlateScannerPage.cloudEnabled) {
-      PlateScannerPage.ensureOcrWorker().catch(() => {});
+      if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
+        window.CampusRideONNX.ensureModelsLoaded((msg) => {
+          PlateScannerPage.setLiveReadout(msg);
+        }).then(() => {
+          PlateScannerPage.setLiveReadout('⚡ AI Plate Scanner Ready (YOLO + PP-OCRv4)');
+          const statusEl = document.getElementById('plate-engine-status');
+          if (statusEl && PlateScannerPage.scannerEngine === 'smart') {
+            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + AI Scanner Ready</span>`;
+          }
+        }).catch(() => {
+          PlateScannerPage.ensureOcrWorker().catch(() => {});
+        });
+      } else {
+        PlateScannerPage.ensureOcrWorker().catch(() => {});
+      }
     }
 
     const setEngine = async (eng) => {

@@ -6669,13 +6669,14 @@ async function handleRequest(req, res) {
       '.apk': 'application/vnd.android.package-archive',
       '.exe': 'application/vnd.microsoft.portable-executable',
       '.zip': 'application/zip',
+      '.onnx': 'application/octet-stream',
       '.mobileconfig': 'application/x-apple-aspen-config'
     };
 
     const contentType = mimeTypes[ext] || 'application/octet-stream';
     const headers = {
       'Content-Type': contentType,
-      'Cache-Control': ext === '.mp4' ? 'public, max-age=86400' : 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'Cache-Control': (ext === '.mp4' || ext === '.onnx') ? 'public, max-age=31536000, immutable' : 'no-store, no-cache, must-revalidate, proxy-revalidate',
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'same-origin',
