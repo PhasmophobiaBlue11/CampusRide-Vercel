@@ -74,19 +74,16 @@ html.cr-mobile-mode main > div.space-y-6 > * + * {
   margin-top: 0.875rem !important;
 }
 
-/* Native App Card Radii & Crisp Borders (Zero Per-Card Blur Jank) */
+/* Glass Flagship Mobile Card Radii & Crisp Borders (Zero Per-Card Blur Jank) */
 html.cr-mobile-mode .cr-card {
-  background-color: hsla(var(--card) / 0.98);
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-radius: 1.125rem;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+  border-radius: 1.25rem !important;
   transition: none;
 }
 
 html.cr-mobile-mode .cr-card:hover {
   transform: none;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
 }
 
 /* Prevent mobile zoom on input focus & enlarge tap targets */

@@ -218,27 +218,27 @@ class ParentHomePage {
     if (window.CAMPUSRIDE_MOBILE_MODE) {
       return `
         <div class="space-y-2.5 animate-fade-in-up">
-          <!-- 1. Compact Mobile Transit Hero Card -->
-          <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-blue-800 text-white p-3.5 rounded-2xl shadow-md space-y-1.5">
+          <!-- 1. Glass Flagship Mobile Transit Hero Card -->
+          <div class="cr-glass-hero cr-glass-hero--parent p-4 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-black uppercase tracking-wider">
-                <span class="w-2 h-2 rounded-full ${!van ? 'bg-amber-300' : anyPickedUp ? 'bg-emerald-400 animate-ping' : isInside ? 'bg-blue-400' : 'bg-slate-300'}"></span>
+              <span class="cr-pill ${!van ? 'cr-pill-amber' : anyPickedUp ? 'cr-pill-emerald' : 'cr-pill-blue'}">
+                <span class="w-2 h-2 rounded-full ${!van ? 'bg-amber-500' : anyPickedUp ? 'bg-emerald-500 animate-ping' : isInside ? 'bg-blue-500' : 'bg-slate-400'}"></span>
                 <span id="parent-hero-badge">${!van ? 'No Van Assigned' : anyPickedUp ? 'Child Picked Up' : isInside ? 'Van Inside Campus' : 'Waiting / Safe'}</span>
               </span>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${assignedVans.length > 0 ? `
-                  <a href="#/live-map" id="parent-jump-map-btn" class="px-2.5 py-1 rounded-full bg-emerald-400 text-slate-950 hover:bg-emerald-300 active:scale-95 text-[10px] font-black flex items-center gap-1 no-underline shadow-sm">
+                  <a href="#/live-map" id="parent-jump-map-btn" class="cr-cta-emerald px-2.5 py-1 rounded-full active:scale-95 text-[10px] font-black flex items-center gap-1 no-underline">
                     <span>🗺️</span><span>Live Map</span>
                   </a>
                 ` : ''}
-                <button type="button" id="parent-manual-refresh-btn" class="px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-[10px] font-bold text-white flex items-center gap-1 cursor-pointer shrink-0">
+                <button type="button" id="parent-manual-refresh-btn" class="cr-pill cr-pill-sky active:scale-95 cursor-pointer shrink-0">
                   <span>🔄</span><span>Refresh</span>
                 </button>
               </div>
             </div>
             <div>
-              <h1 class="text-lg font-black leading-tight">${ParentHomePage.escapeHtml(vanName)}</h1>
-              <p class="text-[11px] text-blue-100 mt-0.5 truncate">
+              <h1 class="text-lg font-black leading-tight text-slate-950 dark:text-white">${ParentHomePage.escapeHtml(vanName)}</h1>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 truncate font-semibold">
                 ${van ? `Driver: <b>${ParentHomePage.escapeHtml(driverName)}</b> • ${children.map(c => ParentHomePage.escapeHtml(c.name)).join(', ')}` : 'Tap + Add Student below to search and select your campus van.'}
               </p>
             </div>
@@ -423,30 +423,30 @@ class ParentHomePage {
     return `
       <div class="max-w-4xl mx-auto px-4 py-6 space-y-6">
         
-        <!-- Live Status Hero Card -->
-        <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-blue-800 text-white p-6 sm:p-8 rounded-3xl shadow-xl space-y-4">
+        <!-- Glass Flagship Live Status Hero Card -->
+        <div class="cr-glass-hero cr-glass-hero--parent p-6 sm:p-7 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold mb-2">
-                <span class="w-2.5 h-2.5 rounded-full ${!van ? 'bg-amber-300' : anyPickedUp ? 'bg-emerald-400 animate-ping' : isInside ? 'bg-blue-400' : 'bg-slate-300'}"></span>
+              <div class="cr-pill ${!van ? 'cr-pill-amber' : anyPickedUp ? 'cr-pill-emerald' : 'cr-pill-blue'} mb-2">
+                <span class="w-2.5 h-2.5 rounded-full ${!van ? 'bg-amber-500' : anyPickedUp ? 'bg-emerald-500 animate-ping' : isInside ? 'bg-blue-500' : 'bg-slate-400'}"></span>
                 <span id="parent-hero-badge">${!van ? 'NO VAN ASSIGNED YET' : anyPickedUp ? 'CHILD PICKED UP • IN TRANSIT' : isInside ? 'VAN INSIDE CAMPUS' : 'SAFE & WAITING'}</span>
               </div>
-              <h1 class="text-2xl sm:text-3xl font-black">${ParentHomePage.escapeHtml(vanName)}</h1>
-              <p class="text-xs sm:text-sm text-blue-100 mt-1">
+              <h1 class="text-2xl sm:text-3xl font-black text-slate-950 dark:text-white">${ParentHomePage.escapeHtml(vanName)}</h1>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 font-medium">
                 ${van ? `Driver: <b>${ParentHomePage.escapeHtml(driverName)}</b> • Student: <b>${children.map(c => ParentHomePage.escapeHtml(c.name)).join(', ')}</b>` : 'Tap <b>+ Add Student</b> below to search and select your campus van.'}
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
               ${assignedVans.length > 0 ? `
-                <a href="#/live-map" id="parent-jump-map-btn" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-slate-950 text-xs font-black no-underline flex items-center gap-1.5 shadow-md">
+                <a href="#/live-map" id="parent-jump-map-btn" class="cr-cta-emerald px-4 py-2 rounded-xl active:scale-95 text-xs font-black no-underline flex items-center gap-1.5">
                   <span>🗺️</span><span>Open Live Bus Map</span>
                 </a>
               ` : ''}
-              <button type="button" id="parent-manual-refresh-btn" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 text-white text-xs font-bold border border-white/25 cursor-pointer flex items-center gap-1.5">
+              <button type="button" id="parent-manual-refresh-btn" class="cr-pill cr-pill-sky py-2 px-3 active:scale-95 cursor-pointer flex items-center gap-1.5">
                 <span>🔄</span><span>Refresh</span>
               </button>
-              <span class="px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs font-semibold border border-white/20">
+              <span class="cr-pill cr-pill-blue">
                 🔒 Student Transit Monitor
               </span>
             </div>

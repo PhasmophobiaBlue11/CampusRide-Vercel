@@ -167,12 +167,12 @@
 
         appEl.innerHTML = `
           <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative z-10">
-            <div class="cr-glass-hero w-full max-w-lg p-6 sm:p-8 text-center animate-fade-in-up space-y-6 relative overflow-hidden">
+            <div class="cr-glass-hero w-full max-w-lg p-6 sm:p-8 text-center animate-fade-in-up space-y-6">
               <div class="relative space-y-3">
-                <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl shadow-lg text-white" style="background:linear-gradient(135deg,#2563eb 0%,#06b6d4 100%);box-shadow:0 10px 25px -5px rgba(37,99,235,0.45);">
+                <div class="cr-icon-badge cr-icon-blue w-16 h-16 mx-auto text-3xl">
                   🚌
                 </div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-sky-100 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-300/60 dark:border-sky-400/25">
+                <div class="cr-pill cr-pill-sky uppercase tracking-widest" style="font-size:10px;">
                   <span>✨</span><span>CampusRide Transit</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black text-slate-950 dark:text-white tracking-tight">Please Specify Role</h1>
@@ -182,10 +182,10 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left relative">
-                <a href="/driver${linkSuffix}" class="cr-card p-4 no-underline text-inherit hover:border-amber-500 transition flex flex-col justify-between gap-3">
-                  <div class="flex items-center justify-between">
-                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-xl shadow-md shadow-amber-500/25">🚌</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-black font-mono">/driver${linkSuffix} →</span>
+                <a href="/driver${linkSuffix}" class="cr-card p-4 no-underline text-inherit transition flex flex-col justify-between gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="cr-icon-badge cr-icon-amber w-11 h-11 text-xl">🚌</span>
+                    <span class="cr-pill cr-pill-amber font-mono" style="font-size:10px;">/driver${linkSuffix} →</span>
                   </div>
                   <div>
                     <div class="text-sm font-black text-slate-900 dark:text-white leading-tight">Driver Portal</div>
@@ -193,10 +193,10 @@
                   </div>
                 </a>
 
-                <a href="/parent${linkSuffix}" class="cr-card p-4 no-underline text-inherit hover:border-blue-500 transition flex flex-col justify-between gap-3">
-                  <div class="flex items-center justify-between">
-                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xl shadow-md shadow-blue-500/25">👨‍👩‍👧</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-800 dark:text-blue-300 text-[10px] font-black font-mono">/parent${linkSuffix} →</span>
+                <a href="/parent${linkSuffix}" class="cr-card p-4 no-underline text-inherit transition flex flex-col justify-between gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="cr-icon-badge cr-icon-blue w-11 h-11 text-xl">👨‍👩‍👧</span>
+                    <span class="cr-pill cr-pill-blue font-mono" style="font-size:10px;">/parent${linkSuffix} →</span>
                   </div>
                   <div>
                     <div class="text-sm font-black text-slate-900 dark:text-white leading-tight">Parent Portal</div>
@@ -204,10 +204,10 @@
                   </div>
                 </a>
 
-                <a href="/staff${linkSuffix}" class="cr-card p-4 no-underline text-inherit hover:border-emerald-500 transition flex flex-col justify-between gap-3">
-                  <div class="flex items-center justify-between">
-                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/25">🛂</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[10px] font-black font-mono">/staff${linkSuffix} →</span>
+                <a href="/staff${linkSuffix}" class="cr-card p-4 no-underline text-inherit transition flex flex-col justify-between gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="cr-icon-badge cr-icon-emerald w-11 h-11 text-xl">🛂</span>
+                    <span class="cr-pill cr-pill-emerald font-mono" style="font-size:10px;">/staff${linkSuffix} →</span>
                   </div>
                   <div>
                     <div class="text-sm font-black text-slate-900 dark:text-white leading-tight">Gate Security & Staff</div>
@@ -215,10 +215,10 @@
                   </div>
                 </a>
 
-                <a href="/admin${linkSuffix}" class="cr-card p-4 no-underline text-inherit hover:border-purple-500 transition flex flex-col justify-between gap-3">
-                  <div class="flex items-center justify-between">
-                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center text-xl shadow-md shadow-purple-500/25">🛡️</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-500/15 text-purple-800 dark:text-purple-300 text-[10px] font-black font-mono">/admin${linkSuffix} →</span>
+                <a href="/admin${linkSuffix}" class="cr-card p-4 no-underline text-inherit transition flex flex-col justify-between gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="cr-icon-badge cr-icon-purple w-11 h-11 text-xl">🛡️</span>
+                    <span class="cr-pill cr-pill-purple font-mono" style="font-size:10px;">/admin${linkSuffix} →</span>
                   </div>
                   <div>
                     <div class="text-sm font-black text-slate-900 dark:text-white leading-tight">Master Administrator</div>

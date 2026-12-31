@@ -108,22 +108,22 @@ class AdminDashboardPage {
 
           <!-- MOBILE PANE 1: STAFF ACCESS & CONNECTED DEVICES -->
           <div id="admin-mobile-pane-access" class="${mTab === 'access' ? '' : 'hidden '}space-y-3">
-            <!-- Connected Devices Live Card -->
-            <div class="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between gap-3">
+            <!-- Connected Devices Glass Hero Card -->
+            <div class="cr-glass-hero cr-glass-hero--admin p-4 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl shrink-0">📱</div>
+                <div class="cr-icon-badge cr-icon-purple w-12 h-12 text-2xl">📱</div>
                 <div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-purple-200 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                     <span>Connected Staff Devices</span>
                   </div>
                   <div class="flex items-baseline gap-2 mt-0.5">
-                    <span id="admin-connected-devices-count" class="text-3xl font-black">${staffData.connectedDevices || 0}</span>
-                    <span class="text-xs text-purple-200">active</span>
+                    <span id="admin-connected-devices-count" class="text-3xl font-black text-slate-950 dark:text-white">${staffData.connectedDevices || 0}</span>
+                    <span class="text-xs font-bold text-slate-500 dark:text-slate-300">active</span>
                   </div>
                 </div>
               </div>
-              <button type="button" id="admin-refresh-devices-btn" class="px-3.5 py-2.5 rounded-xl bg-white/15 active:scale-95 text-white text-xs font-bold border border-white/20 flex items-center gap-1.5 shrink-0">
+              <button type="button" id="admin-refresh-devices-btn" class="cr-cta-purple px-3.5 py-2.5 rounded-xl active:scale-95 text-xs font-black flex items-center gap-1.5 shrink-0 cursor-pointer">
                 <span>🔄</span><span>Ping</span>
               </button>
             </div>
@@ -279,22 +279,20 @@ class AdminDashboardPage {
     return `
       <div class="max-w-6xl mx-auto px-4 py-6 space-y-6 animate-fade-in-up">
         
-        <!-- Header Banner -->
-        <div class="bg-gradient-to-r from-purple-950 via-indigo-900 to-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider bg-purple-500/30 px-3 py-0.5 rounded-full border border-purple-400/30">
-                Master Administrator
-              </span>
-              <span class="text-xs text-purple-200">Parth • Admin2026</span>
+        <!-- Glass Flagship Admin Header Banner -->
+        <div class="cr-glass-hero cr-glass-hero--admin p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="cr-pill cr-pill-purple">🛡️ Master Administrator</span>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-300">Parth • Admin2026</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">System Administrator Console</h1>
-            <p class="text-xs sm:text-sm text-purple-200 max-w-xl leading-relaxed">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 dark:text-white">System Administrator Console</h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed font-medium">
               Unified administration: Manage common staff access, monitor connected devices, and audit daily gate logs.
             </p>
           </div>
           <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
-            <button type="button" id="admin-refresh-all-btn" class="cr-btn bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs py-2 px-3.5 rounded-xl font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <button type="button" id="admin-refresh-all-btn" class="cr-btn cr-cta-purple text-xs py-2.5 px-4 rounded-xl font-black transition flex items-center gap-1.5 cursor-pointer">
               <span>🔄</span> <span>Refresh State</span>
             </button>
           </div>
