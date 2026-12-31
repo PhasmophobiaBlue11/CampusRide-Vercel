@@ -1505,6 +1505,24 @@
       window.CampusRideNotif.syncBellButtons();
     }
   });
+  // Live-watch browser notification permission changes (flips bell ON instantly when user toggles Allow in address bar)
+  try {
+    if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+      navigator.permissions.query({ name: 'notifications' }).then((status) => {
+        status.onchange = () => {
+          if (window.CampusRideNotif) {
+            if (status.state === 'granted') {
+              try { localStorage.setItem('campusride_notif_enabled_' + window.CampusRideNotif.getRole(), 'true'); } catch {}
+              window.CampusRideNotif.onPermissionReturn();
+              if (typeof window.showToast === 'function') window.showToast('🔔 Notifications enabled!', 'success');
+            } else {
+              window.CampusRideNotif.syncBellButtons();
+            }
+          }
+        };
+      }).catch(() => {});
+    }
+  } catch {}
 
   const PC_TRAY_PORTS = { parent: 47821, driver: 47822, staff: 47823, admin: 47824 };
 
