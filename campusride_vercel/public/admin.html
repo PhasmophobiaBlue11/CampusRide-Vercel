@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (function(){
+      var ua = navigator.userAgent || '';
+      var isMob = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile/i.test(ua) || (window.innerWidth <= 820 && navigator.maxTouchPoints > 0);
+      var p = location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+      var qs = location.search || '';
+      var h = location.hash || '';
+      var toMob = {'/':'/mobile','/index.html':'/mobile','/staff':'/staff/mobile','/staff.html':'/staff/mobile','/driver':'/driver/mobile','/driver.html':'/driver/mobile','/parent':'/parent/mobile','/parent.html':'/parent/mobile','/admin':'/admin/mobile','/admin.html':'/admin/mobile'};
+      var toPc = {'/mobile':'/','/staff/mobile':'/staff','/staff-mobile.html':'/staff','/driver/mobile':'/driver','/driver-mobile.html':'/driver','/parent/mobile':'/parent','/parent-mobile.html':'/parent','/admin/mobile':'/admin','/admin-mobile.html':'/admin'};
+      if (isMob && toMob[p]) { location.replace(toMob[p] + qs + h); }
+      else if (!isMob && toPc[p]) { location.replace(toPc[p] + qs + h); }
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#6b21a8" />
