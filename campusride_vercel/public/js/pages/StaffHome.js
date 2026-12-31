@@ -70,7 +70,7 @@ class StaffHomePage {
       return `
         <div class="space-y-3 animate-fade-in-up">
           <!-- Glass Flagship Gate Live Counter Strip -->
-          <div class="cr-glass-hero p-4">
+          <div class="cr-glass-hero p-4" style="position:relative;z-index:1;margin-bottom:4px;">
             <div class="flex items-center justify-between text-[11px] font-bold pb-2.5 mb-2.5 border-b border-slate-200/70 dark:border-white/10">
               <span class="flex items-center gap-1.5 text-slate-900 dark:text-white uppercase tracking-wider font-black">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -98,7 +98,7 @@ class StaffHomePage {
           </div>
 
           <!-- Primary Gate Guard Action CTA -->
-          <a href="#/entry-exit-scanner" class="cr-cta-emerald block no-underline rounded-2xl p-4 active:scale-[0.98] transition">
+          <a href="#/entry-exit-scanner" style="position:relative;z-index:2;display:block;margin-top:12px;" class="cr-cta-emerald no-underline rounded-2xl p-4 active:scale-[0.98] transition">
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">📷</div>

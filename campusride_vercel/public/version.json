@@ -1,9 +1,6 @@
 {
-  "version": "2026.12.31.14",
-  "title": "Compact School Bus & True Update Control",
-  "notes": [
-    "Redesigned loader into a compact classic yellow school bus with role-colored stripe & flashing roof lights",
-    "Apps now stay on your current cached version until you explicitly click Update Now"
-  ],
+  "version": "2026.12.31.15",
+  "title": "New update available",
+  "notes": [],
   "releasedAt": "2026-12-31"
 }
