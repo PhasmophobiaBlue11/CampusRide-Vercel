@@ -21,15 +21,19 @@
 
   function isLoggedInAndUnlocked() {
     try {
+      // Only show Update Pop-up on an actual authenticated dashboard (sticky header is rendered)
+      if (!document.querySelector('header.cr-header')) return false;
       if (!window.currentUser || !window.currentUser.id) return false;
-      if (document.getElementById('login-form') || document.getElementById('pin-unlock-form')) return false;
-      const role = (window.CAMPUSRIDE_LOCKED_ROLE || localStorage.getItem('campusride_app_role') || '').toLowerCase();
-      if (role && localStorage.getItem(`campusride_saved_account_${role}`)) {
-        const activeTok = localStorage.getItem(`campusride_${role}_token`) || localStorage.getItem('campusride_token');
-        if (activeTok && sessionStorage.getItem(`campusride_pin_unlocked_${role}`) !== 'true') {
-          return false;
-        }
+      if (
+        document.getElementById('login-form') ||
+        document.getElementById('pin-login-form') ||
+        document.getElementById('reset-pin-form') ||
+        document.getElementById('language-gate-modal')
+      ) {
+        return false;
       }
+      const hash = (window.location.hash || '').toLowerCase();
+      if (hash.includes('/register') || hash.includes('/forgot') || hash.includes('/login')) return false;
       return true;
     } catch {
       return false;
