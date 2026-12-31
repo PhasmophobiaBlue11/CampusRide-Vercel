@@ -1,19 +1,26 @@
 // CampusRide — Single Page Application (SPA) Master Controller & Router
 (function() {
-  // Initialize Theme from role-aware defaults (Staff -> Green/forest, Parent -> Royal Blue/ocean)
+  // Initialize Theme from role-aware defaults (Grok 4-Role Glass System, Dark Mode Default)
   const bootPath = (window.location.pathname || '').toLowerCase();
   const bootRole = window.CAMPUSRIDE_LOCKED_ROLE ||
                    (bootPath.includes('/staff') ? 'staff' :
                     bootPath.includes('/parent') ? 'parent' :
+                    bootPath.includes('/driver') ? 'driver' :
+                    bootPath.includes('/admin') ? 'admin' :
                     (localStorage.getItem('campusride_app_role') || '').toLowerCase());
   const savedTheme = bootRole === 'staff' ? (localStorage.getItem('campusride-theme-staff') || 'forest') :
                      bootRole === 'parent' ? (localStorage.getItem('campusride-theme-parent') || 'ocean') :
+                     bootRole === 'driver' ? 'sunset' :
+                     bootRole === 'admin' ? 'royal' :
                      (localStorage.getItem('campusride-theme') || 'ocean');
-  const savedDark = localStorage.getItem('campusride-dark') === 'true';
+  const savedDark = localStorage.getItem('campusride-dark-v2') !== 'false';
 
   document.documentElement.setAttribute('data-theme', savedTheme);
+  document.documentElement.setAttribute('data-role', bootRole || 'hub');
   if (savedDark) {
     document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
   }
 
   // Purge legacy device keys set erroneously during login in previous versions
