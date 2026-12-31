@@ -225,6 +225,9 @@ class AdminDashboardPage {
               `}
             </div>
             ${renderReviewsSection(true)}
+            <button type="button" id="admin-broadcast-update-btn" class="cr-cta-emerald w-full py-3 px-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition">
+              <span>🔔</span><span>Push Update Alert to Users</span>
+            </button>
             <a href="/docs" onclick="try{sessionStorage.setItem('cr_docs_admin_pass','1');}catch{}" class="cr-cta-purple w-full py-3 px-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 no-underline active:scale-[0.98] transition">
               <span>📚</span><span>Open Docs, PPT &amp; QR Vault →</span>
             </a>
@@ -295,6 +298,9 @@ class AdminDashboardPage {
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+            <button type="button" id="admin-broadcast-update-btn" class="cr-btn bg-emerald-600/90 hover:bg-emerald-500 text-white border border-emerald-400/40 text-xs py-2.5 px-4 rounded-xl font-black transition flex items-center gap-1.5 cursor-pointer">
+              <span>🔔</span> <span>Push Update Alert</span>
+            </button>
             <a href="/docs" onclick="try{sessionStorage.setItem('cr_docs_admin_pass','1');}catch{}" class="cr-btn bg-white/10 hover:bg-white/20 text-white border border-purple-400/40 text-xs py-2.5 px-4 rounded-xl font-black transition flex items-center gap-1.5 no-underline">
               <span>📚</span> <span>Docs &amp; QR Vault</span>
             </a>
@@ -938,6 +944,31 @@ class AdminDashboardPage {
     const refreshAllBtn = document.getElementById('admin-refresh-all-btn');
     if (refreshAllBtn) {
       refreshAllBtn.onclick = () => window.location.reload();
+    }
+
+    const broadcastBtn = document.getElementById('admin-broadcast-update-btn');
+    if (broadcastBtn) {
+      broadcastBtn.onclick = async () => {
+        const orig = broadcastBtn.innerHTML;
+        broadcastBtn.disabled = true;
+        broadcastBtn.innerHTML = '<span>⏳</span><span>Sending...</span>';
+        try {
+          const res = await window.api.request('/api/admin/broadcast-update', {
+            method: 'POST',
+            body: JSON.stringify({ role: 'all', title: 'New update available', body: 'Open CampusRide to update.' })
+          });
+          if (typeof window.showToast === 'function') {
+            window.showToast(`🔔 Sent update push to ${res.delivered || 0}/${res.targeted || 0} devices!`, 'success');
+          }
+        } catch (err) {
+          if (typeof window.showToast === 'function') {
+            window.showToast(`Could not send update alert: ${err.message || 'Error'}`, 'error');
+          }
+        } finally {
+          broadcastBtn.disabled = false;
+          broadcastBtn.innerHTML = orig;
+        }
+      };
     }
 
     // 7. Date picker & live search for logs

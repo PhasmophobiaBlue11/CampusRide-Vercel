@@ -5725,6 +5725,54 @@ async function handleRequest(req, res) {
         return sendJson(res, 200, { success: true, delivered });
       }
 
+      // ADMIN: Broadcast "New update available" push notification to closed phones/PCs
+      if (pathname === '/api/admin/broadcast-update' && req.method === 'POST') {
+        if (!user || user.role !== 'admin') return sendError(res, 403, 'Admin access required');
+        const body = await readJsonBody(req).catch(() => ({}));
+        const targetRole = String((body && body.role) || 'all').toLowerCase();
+        const roleUrl = targetRole === 'parent' ? '/parent' :
+                        targetRole === 'driver' ? '/driver' :
+                        targetRole === 'staff' ? '/staff' : '/';
+        const title = String((body && body.title) || 'New update available').trim() || 'New update available';
+        const message = String((body && body.body) || 'Open CampusRide to update.').trim() || 'Open CampusRide to update.';
+
+        let allSubs = [];
+        if (['parent', 'driver', 'staff', 'admin'].includes(targetRole)) {
+          allSubs = await db.prepare(
+            `SELECT ps.* FROM push_subscriptions ps
+             INNER JOIN users u ON u.id = ps.user_id
+             WHERE LOWER(COALESCE(u.role, '')) = ?`
+          ).all(targetRole);
+        } else {
+          allSubs = await db.prepare('SELECT * FROM push_subscriptions').all();
+        }
+        if (!allSubs || allSubs.length === 0) {
+          return sendJson(res, 200, { success: true, targeted: 0, delivered: 0, failed: 0 });
+        }
+
+        const payload = {
+          title,
+          body: message,
+          tag: 'campusride-update',
+          url: roleUrl,
+          eventType: 'app_update',
+          timestamp: new Date().toISOString()
+        };
+        const results = await Promise.all(allSubs.map(s =>
+          (s.endpoint && s.endpoint.startsWith('fcm://'))
+            ? sendSingleFcmPush(s, payload)
+            : sendSingleWebPush(s, payload)
+        ));
+        const delivered = results.filter(r => r && r.ok).length;
+        return sendJson(res, 200, {
+          success: true,
+          role: targetRole,
+          targeted: allSubs.length,
+          delivered,
+          failed: allSubs.length - delivered
+        });
+      }
+
       // PARENT DASHBOARD: Dedicated Notification Boards (Student Picked Up & Dropped + Campus Gate Entry/Exit across ALL assigned vans)
       if (pathname === '/api/parent/boards' && req.method === 'GET') {
         if (!user) return sendError(res, 401, 'Unauthorized');
