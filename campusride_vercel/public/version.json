@@ -1,11 +1,10 @@
 {
-  "version": "2026.12.31.11",
-  "title": "CampusRide Update Ready",
+  "version": "2026.12.31.12",
+  "title": "New Animated Bus Loading Screen",
   "notes": [
-    "New 4-Role Glassmorphism themes (Secure Emerald, Calm Navy Trust, Bold Amber Drive, Executive Purple)",
-    "Smart In-App Updater — update instantly without reinstalling APK or EXE",
-    "Private Admin-only Docs & QR Vault at /docs",
-    "Improved Notification Bell re-permission flow"
+    "Replaced the square logo loader with an animated CampusRide bus cruising along a road",
+    "Bus enters from the right, stays cruising while loading, and zooms off left when ready",
+    "Role-matched bus colors for Staff, Parent, Driver, and Admin on PC & Mobile"
   ],
   "releasedAt": "2026-12-31"
 }
