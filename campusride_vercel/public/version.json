@@ -1,10 +1,9 @@
 {
-  "version": "2026.12.31.12",
-  "title": "New Animated Bus Loading Screen",
+  "version": "2026.12.31.13",
+  "title": "Mobile Layout Polish",
   "notes": [
-    "Replaced the square logo loader with an animated CampusRide bus cruising along a road",
-    "Bus enters from the right, stays cruising while loading, and zooms off left when ready",
-    "Role-matched bus colors for Staff, Parent, Driver, and Admin on PC & Mobile"
+    "Fixed top card border & header spacing on mobile screens",
+    "Cleaner padding around the bottom navigation bar"
   ],
   "releasedAt": "2026-12-31"
 }
