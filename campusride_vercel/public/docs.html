@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-role="admin">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CampusRide — Admin Docs &amp; QR Vault</title>
+  <link rel="icon" type="image/x-icon" href="/assets/favicon-admin.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="/js/qr.js?v=2026-12-18-1"></script>
+  <style>
+    :root {
+      --bg: #0b0814;
+      --card: rgba(20, 14, 34, 0.88);
+      --border: rgba(139, 92, 246, 0.30);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --sub: #94a3b8;
+      --accent: #8b5cf6;
+      --accent2: #6366f1;
+    }
+    html:not(.dark) {
+      --bg: #f4f3ff;
+      --card: rgba(255, 255, 255, 0.94);
+      --border: rgba(124, 58, 237, 0.24);
+      --text: #0f172a;
+      --muted: #334155;
+      --sub: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 38%),
+        radial-gradient(rgba(167, 139, 250, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px; border-radius: 18px;
+      background: var(--card); border: 1.5px solid var(--border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-ico {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      box-shadow: 0 8px 20px -4px rgba(124, 58, 237, 0.55);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 12px; font-weight: 800; font-size: 12.5px;
+      text-decoration: none; cursor: pointer; border: 1.5px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff;
+      box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.55);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border);
+    }
+    .hero {
+      border-radius: 22px; padding: 24px 26px; margin-bottom: 22px;
+      background: var(--card); border: 1.5px solid var(--border);
+      position: relative; overflow: hidden;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .hero::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #7c3aed, #8b5cf6, #06b6d4);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
+      text-transform: uppercase; background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.4); color: #c4b5fd; margin-bottom: 10px;
+    }
+    html:not(.dark) .pill { color: #6d28d9; background: rgba(124, 58, 237, 0.1); }
+    h1 { font-size: 26px; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 6px; }
+    h2 { font-size: 17px; font-weight: 900; margin: 22px 0 11px; display: flex; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 18px;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: rgba(167, 139, 250, 0.62); }
+    .card h3 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .card p { font-size: 12.2px; color: var(--muted); line-height: 1.45; }
+    .qr-wrap {
+      background: #ffffff; border-radius: 14px; padding: 12px;
+      display: flex; align-items: center; justify-content: center;
+      width: fit-content; margin: 4px auto;
+      box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.35);
+    }
+    .lock-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-card {
+      max-width: 440px; width: 100%; text-align: center;
+      background: var(--card); border: 1.5px solid rgba(244, 63, 94, 0.45);
+      border-radius: 24px; padding: 34px 28px;
+      box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.72);
+    }
+    .hidden { display: none !important; }
+    video { width: 100%; border-radius: 12px; background: #000; max-height: 220px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .meta { font-size: 11px; color: var(--sub); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- BLOCKED SCREEN (Shown if opened directly without active Admin App access) -->
+  <div id="cr-docs-locked" class="lock-screen hidden">
+    <div class="lock-card">
+      <div style="font-size:48px;margin-bottom:12px;">🔒</div>
+      <div class="pill" style="color:#fda4af;border-color:rgba(244,63,94,0.5);background:rgba(244,63,94,0.16);">Admin App Only</div>
+      <h1 style="font-size:22px;margin-bottom:8px;">Access Restricted</h1>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:20px;">
+        The CampusRide Docs &amp; QR Vault can only be opened from inside the authenticated <b>Master Administrator App</b>. Direct URL access is blocked.
+      </p>
+      <a href="/admin" class="btn btn-primary" style="width:100%;padding:12px;">Open Admin App →</a>
+    </div>
+  </div>
+
+  <!-- ADMIN DOCS VAULT CONTENT -->
+  <div id="cr-docs-vault" class="wrap hidden">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-ico">📚</div>
+        <div>
+          <div style="font-weight:900;font-size:15px;">CampusRide Docs &amp; QR Vault</div>
+          <div class="meta">Private Admin Resource Center • bvmcampusride.vercel.app</div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="theme-toggle" class="btn btn-ghost" title="Toggle Dark/Light Theme">🌙 / ☀️</button>
+        <a href="/admin" class="btn btn-primary">← Back to Admin App</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="pill">🛡️ Verified Admin Session</div>
+      <h1>All Documents, Presentations, QRs &amp; Installers</h1>
+      <p style="font-size:13px;color:var(--muted);max-width:720px;line-height:1.5;">
+        Download your updated Working Guide PDF (including the 3-Camera &amp; Vercel/Turso Billing Proposal), PowerPoint presentation, promo videos, scannable portal QR codes, Android APKs, and Windows Setup Wizards — all in one private place.
+      </p>
+    </div>
+
+    <!-- 1. CORE DOCUMENTS -->
+    <h2>📄 Official Documents &amp; Presentation</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div>
+          <div class="meta">PDF • 6 PAGES • 1.4 MB</div>
+          <h3>CampusRide Complete Working Guide</h3>
+          <p>Includes overall explanation, Admin / Staff / Parent / Driver guides with real screenshots, and the complete 3-Camera ANPR + Vercel &amp; Turso Billing Proposal on Page 6.</p>
+        </div>
+        <div class="row">
+          <a href="/docs-assets/CampusRide_App_Working_Guide.pdf" target="_blank" class="btn btn-ghost">👁️ Open PDF</a>
+          <a href="/docs-assets/CampusRide_App_Working_Guide.pdf" download="CampusRide_App_Working_Guide.pdf" class="btn btn-primary">⬇️ Download PDF</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="meta">PPTX • 10 SLIDES • 66 KB</div>
+          <h3>CampusRide Project Presentation</h3>
+          <p>Bright, clean widescreen PowerPoint deck covering all 4 role apps, new glass themes, Android APKs, Bright Glass Windows Setup Wizards, and the updated billing slide.</p>
+        </div>
+        <div class="row">
+          <a href="/docs-assets/CampusRide_Project_Presentation.pptx" download="CampusRide_Project_Presentation.pptx" class="btn btn-primary">⬇️ Download PPTX</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. VIDEOS -->
+    <h2>🎬 Guide &amp; Promo Videos</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div>
+          <div class="meta">MP4 VIDEO • 2.0 MB</div>
+          <h3>Complete Working Guide Video</h3>
+          <video controls preload="metadata" src="/docs-assets/CampusRide_Complete_Guide_Video.mp4" style="margin-top:8px;"></video>
+        </div>
+        <div class="row">
+          <a href="/docs-assets/CampusRide_Complete_Guide_Video.mp4" download class="btn btn-primary">⬇️ Download Video</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="meta">MP4 VIDEO • 6.7 MB</div>
+          <h3>CampusRide Promo Trailer</h3>
+          <video controls preload="metadata" src="/docs-assets/CampusRide_Epic_Trailer.mp4" style="margin-top:8px;"></video>
+        </div>
+        <div class="row">
+          <a href="/docs-assets/CampusRide_Epic_Trailer.mp4" download class="btn btn-primary">⬇️ Download Trailer</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. PORTAL QR CODES -->
+    <h2>📱 All Portal QR Codes (Downloadable PNG)</h2>
+    <div id="qr-grid" class="grid-3"></div>
+
+    <!-- 4. INSTALLERS -->
+    <h2>📦 Android APKs &amp; Windows Setup Wizards</h2>
+    <div class="grid-3">
+      <div class="card">
+        <div><div class="meta">ANDROID APK</div><h3>Staff / Gate Desk</h3><p>Signed APK with notification settings auto-sync.</p></div>
+        <a href="/downloads/campusride__staff.apk" download class="btn btn-emerald">⬇️ Download APK</a>
+      </div>
+      <div class="card">
+        <div><div class="meta">ANDROID APK</div><h3>Driver Console</h3><p>Signed APK with live GPS &amp; route alerts.</p></div>
+        <a href="/downloads/campusride__driver.apk" download class="btn btn-emerald">⬇️ Download APK</a>
+      </div>
+      <div class="card">
+        <div><div class="meta">ANDROID APK</div><h3>Parent Portal</h3><p>Signed APK with pickup/drop alerts &amp; live map.</p></div>
+        <a href="/downloads/campusride__parent.apk" download class="btn btn-emerald">⬇️ Download APK</a>
+      </div>
+      <div class="card">
+        <div><div class="meta">WINDOWS SETUP EXE</div><h3>Staff Setup Wizard</h3><p>Bright Glass Fluent installer with Desktop shortcut.</p></div>
+        <a href="/downloads/CampusRide-Staff-Setup.exe" download class="btn btn-primary">⬇️ Download EXE</a>
+      </div>
+      <div class="card">
+        <div><div class="meta">WINDOWS SETUP EXE</div><h3>Driver Setup Wizard</h3><p>Bright Glass Fluent installer with intro audio.</p></div>
+        <a href="/downloads/CampusRide-Driver-Setup.exe" download class="btn btn-primary">⬇️ Download EXE</a>
+      </div>
+      <div class="card">
+        <div><div class="meta">WINDOWS SETUP EXE</div><h3>Parent Setup Wizard</h3><p>Bright Glass Fluent installer with intro audio.</p></div>
+        <a href="/downloads/CampusRide-Parent-Setup.exe" download class="btn btn-primary">⬇️ Download EXE</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const savedDark = localStorage.getItem('campusride-dark-v2') !== 'false';
+      document.documentElement.classList.toggle('dark', savedDark);
+      const toggleBtn = document.getElementById('theme-toggle');
+      if (toggleBtn) {
+        toggleBtn.onclick = () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('campusride-dark-v2', isDark ? 'true' : 'false');
+        };
+      }
+
+      const lockedEl = document.getElementById('cr-docs-locked');
+      const vaultEl = document.getElementById('cr-docs-vault');
+
+      function showLocked() {
+        lockedEl.classList.remove('hidden');
+        vaultEl.classList.add('hidden');
+      }
+
+      function renderQRs() {
+        const origin = 'https://bvmcampusride.vercel.app';
+        const items = [
+          { title: 'Staff / Gate Desk', url: origin + '/staff', file: 'CampusRide-QR-Staff.png' },
+          { title: 'Parent Portal', url: origin + '/parent', file: 'CampusRide-QR-Parent.png' },
+          { title: 'Driver Console', url: origin + '/driver', file: 'CampusRide-QR-Driver.png' },
+          { title: 'Admin Suite', url: origin + '/admin', file: 'CampusRide-QR-Admin.png' },
+          { title: 'Android APK Portal', url: origin + '/apk', file: 'CampusRide-QR-APK-Portal.png' },
+          { title: 'Windows Setup Portal', url: origin + '/exe', file: 'CampusRide-QR-EXE-Portal.png' }
+        ];
+        const grid = document.getElementById('qr-grid');
+        grid.innerHTML = '';
+        items.forEach((it, idx) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.textAlign = 'center';
+          card.innerHTML = `
+            <div>
+              <h3>${it.title}</h3>
+              <div class="meta" style="word-break:break-all;margin-bottom:8px;">${it.url}</div>
+              <div class="qr-wrap"><canvas id="qr-c-${idx}"></canvas></div>
+            </div>
+            <div class="row" style="justify-content:center;">
+              <button type="button" class="btn btn-primary" id="qr-dl-${idx}">⬇️ PNG</button>
+              <button type="button" class="btn btn-ghost" id="qr-cp-${idx}">📋 Copy</button>
+            </div>
+          `;
+          grid.appendChild(card);
+          const canvas = document.getElementById('qr-c-' + idx);
+          if (window.CRQrEncoder && typeof window.CRQrEncoder.drawToCanvas === 'function') {
+            window.CRQrEncoder.drawToCanvas(canvas, it.url, { size: 170, ecc: 'M', margin: 4 });
+          }
+          document.getElementById('qr-dl-' + idx).onclick = () => {
+            const a = document.createElement('a');
+            a.download = it.file;
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+          };
+          document.getElementById('qr-cp-' + idx).onclick = (e) => {
+            navigator.clipboard && navigator.clipboard.writeText(it.url);
+            e.currentTarget.textContent = '✓ Copied';
+            setTimeout(() => { e.currentTarget.textContent = '📋 Copy'; }, 1500);
+          };
+        });
+      }
+
+      async function verifyAdminAccess() {
+        const cameFromAdmin = (() => {
+          try { return sessionStorage.getItem('cr_docs_admin_pass') === '1'; } catch { return false; }
+        })();
+        const adminTok = (() => {
+          try {
+            return localStorage.getItem('campusride_admin_token') ||
+              (localStorage.getItem('campusride_app_role') === 'admin' ? localStorage.getItem('campusride_token') : '');
+          } catch { return ''; }
+        })();
+
+        // Strict block if typed directly without opening from Admin app AND without a verified admin token
+        if (!cameFromAdmin || !adminTok) {
+          showLocked();
+          return;
+        }
+
+        // Verify token actually belongs to an Admin account on the backend
+        try {
+          const res = await fetch('/api/auth/me', {
+            headers: { 'Authorization': 'Bearer ' + adminTok }
+          });
+          if (!res.ok) {
+            showLocked();
+            return;
+          }
+          const data = await res.json();
+          const role = (data && data.user && data.user.role) || (data && data.role) || '';
+          if (String(role).toLowerCase() !== 'admin') {
+            showLocked();
+            return;
+          }
+        } catch {
+          showLocked();
+          return;
+        }
+
+        lockedEl.classList.add('hidden');
+        vaultEl.classList.remove('hidden');
+        renderQRs();
+      }
+
+      verifyAdminAccess();
+    })();
+  </script>
+</body>
+</html>

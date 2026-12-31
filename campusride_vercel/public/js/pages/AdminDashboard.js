@@ -225,6 +225,9 @@ class AdminDashboardPage {
               `}
             </div>
             ${renderReviewsSection(true)}
+            <a href="/docs" onclick="try{sessionStorage.setItem('cr_docs_admin_pass','1');}catch{}" class="cr-cta-purple w-full py-3 px-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 no-underline active:scale-[0.98] transition">
+              <span>📚</span><span>Open Docs, PPT &amp; QR Vault →</span>
+            </a>
           </div>
 
           <!-- MOBILE PANE 2: DAILY LOG FEED (COMPACT FILTER AT TOP + ZERO SCROLL BLOCKERS) -->
@@ -291,7 +294,10 @@ class AdminDashboardPage {
               Unified administration: Manage common staff access, monitor connected devices, and audit daily gate logs.
             </p>
           </div>
-          <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+            <a href="/docs" onclick="try{sessionStorage.setItem('cr_docs_admin_pass','1');}catch{}" class="cr-btn bg-white/10 hover:bg-white/20 text-white border border-purple-400/40 text-xs py-2.5 px-4 rounded-xl font-black transition flex items-center gap-1.5 no-underline">
+              <span>📚</span> <span>Docs &amp; QR Vault</span>
+            </a>
             <button type="button" id="admin-refresh-all-btn" class="cr-btn cr-cta-purple text-xs py-2.5 px-4 rounded-xl font-black transition flex items-center gap-1.5 cursor-pointer">
               <span>🔄</span> <span>Refresh State</span>
             </button>
