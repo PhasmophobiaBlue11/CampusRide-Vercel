@@ -30,7 +30,7 @@ class ParentHomePage {
       : `${ParentHomePage.escapeHtml(assignedVans[0].label || 'Assigned Van')} • Tap to open live map`;
 
     return `
-      <a href="#/live-map" id="parent-open-live-map-card" style="background:linear-gradient(135deg,#1d4ed8 0%,#0f766e 100%);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:${isMobile ? '14px' : '18px 22px'};border-radius:20px;text-decoration:none;box-shadow:0 12px 28px rgba(29,78,216,0.22);" class="transition active:scale-[0.99]">
+      <a href="#/live-map" id="parent-open-live-map-card" style="position:relative;z-index:2;margin-top:12px;background:linear-gradient(135deg,#1d4ed8 0%,#0f766e 100%);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:${isMobile ? '14px' : '18px 22px'};border-radius:20px;text-decoration:none;box-shadow:0 12px 28px rgba(29,78,216,0.22);" class="transition active:scale-[0.99]">
         <div class="flex items-center gap-3 min-w-0">
           <div style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🗺️</div>
           <div class="min-w-0">
@@ -219,7 +219,7 @@ class ParentHomePage {
       return `
         <div class="space-y-2.5 animate-fade-in-up">
           <!-- 1. Glass Flagship Mobile Transit Hero Card -->
-          <div class="cr-glass-hero cr-glass-hero--parent p-4 space-y-2">
+          <div class="cr-glass-hero cr-glass-hero--parent p-4 space-y-2" style="position:relative;z-index:1;margin-bottom:4px;">
             <div class="flex items-center justify-between gap-2">
               <span class="cr-pill ${!van ? 'cr-pill-amber' : anyPickedUp ? 'cr-pill-emerald' : 'cr-pill-blue'}">
                 <span class="w-2 h-2 rounded-full ${!van ? 'bg-amber-500' : anyPickedUp ? 'bg-emerald-500 animate-ping' : isInside ? 'bg-blue-500' : 'bg-slate-400'}"></span>

@@ -1,6 +1,6 @@
 // CampusRide — Progressive Web App Service Worker (v8.0)
 // High-Speed App Shell Caching & Instant Cold-Start Masking
-const CACHE_NAME = 'campusride-app-v15.3';
+const CACHE_NAME = 'campusride-app-v15.4';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -60,7 +60,7 @@ const PRECACHE_ASSETS = [
   '/js/pages/VanRegister.js?v=2026-12-25-3',
   '/js/pages/DriversRegistry.js?v=2026-12-16-4',
   '/js/pages/DriverHome.js?v=2026-12-22-3',
-  '/js/pages/ParentHome.js?v=2026-12-31-18',
+  '/js/pages/ParentHome.js?v=2026-12-31-20',
   '/js/pages/Directories.js?v=2026-12-15-5',
   '/js/pages/WorkingStaff.js?v=6.1',
   '/js/pages/Settings.js?v=2026-12-22-4',
@@ -84,6 +84,32 @@ self.addEventListener('install', (e) => {
 self.addEventListener('message', (e) => {
   if (e && e.data && e.data.type === 'APPLY_UPDATE') {
     self.skipWaiting();
+  }
+});
+
+// Background periodic check (where supported by Chrome/Edge/Android PWA)
+self.addEventListener('periodicsync', (e) => {
+  if (e.tag === 'cr-check-update') {
+    e.waitUntil((async () => {
+      try {
+        const res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const manifest = await res.json();
+        if (!manifest || !manifest.version) return;
+        const cache = await caches.open('cr-meta');
+        const prevRes = await cache.match('/__last_notified_version');
+        const prevVer = prevRes ? await prevRes.text() : '';
+        if (prevVer !== String(manifest.version)) {
+          await cache.put('/__last_notified_version', new Response(String(manifest.version)));
+          await self.registration.showNotification('New update available', {
+            body: 'Open CampusRide to update.',
+            icon: '/assets/icon-192.png',
+            tag: 'campusride-update',
+            renotify: true
+          });
+        }
+      } catch {}
+    })());
   }
 });
 
