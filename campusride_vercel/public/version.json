@@ -1,9 +1,9 @@
 {
-  "version": "2026.12.31.13",
-  "title": "Mobile Layout Polish",
+  "version": "2026.12.31.14",
+  "title": "Compact School Bus & True Update Control",
   "notes": [
-    "Fixed top card border & header spacing on mobile screens",
-    "Cleaner padding around the bottom navigation bar"
+    "Redesigned loader into a compact classic yellow school bus with role-colored stripe & flashing roof lights",
+    "Apps now stay on your current cached version until you explicitly click Update Now"
   ],
   "releasedAt": "2026-12-31"
 }

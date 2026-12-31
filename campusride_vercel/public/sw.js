@@ -1,6 +1,6 @@
 // CampusRide — Progressive Web App Service Worker (v8.0)
 // High-Speed App Shell Caching & Instant Cold-Start Masking
-const CACHE_NAME = 'campusride-app-v14.7';
+const CACHE_NAME = 'campusride-app-v14.8';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -65,12 +65,13 @@ const PRECACHE_ASSETS = [
   '/js/pages/WorkingStaff.js?v=6.1',
   '/js/pages/Settings.js?v=2026-12-22-4',
   '/js/app.js?v=2026-12-31-9',
-  '/js/bus-loader.js?v=2026-12-31-12',
+  '/js/bus-loader.js?v=2026-12-31-14',
   '/js/updater.js?v=2026-12-31-11'
 ];
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
+  // Do NOT auto-skipWaiting! Keep the user's currently installed version frozen
+  // until they explicitly click "Update Now" in the in-app Update Pop-up.
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.allSettled(
@@ -78,6 +79,12 @@ self.addEventListener('install', (e) => {
       );
     })
   );
+});
+
+self.addEventListener('message', (e) => {
+  if (e && e.data && e.data.type === 'APPLY_UPDATE') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (e) => {
@@ -116,7 +123,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // 2. Navigation requests (HTML pages): Network-First with 1.5s timeout fallback to cache so offline/dead Wi-Fi opens instantly
+  // 2. Navigation requests (HTML pages): Cache-First so app stays on installed version until user clicks Update Now!
   if (req.mode === 'navigate' || req.destination === 'document') {
     e.respondWith((async () => {
       const p = url.pathname.toLowerCase();
@@ -124,42 +131,39 @@ self.addEventListener('fetch', (e) => {
       const roleFallback = roleMatch
         ? (p.includes('/mobile') ? `/${roleMatch}-mobile.html` : `/${roleMatch}.html`)
         : null;
-      const getCachedDoc = async () =>
+      const cached =
         (await caches.match(req)) ||
         (roleFallback ? await caches.match(roleFallback) : null) ||
         (await caches.match('/index.html'));
+      if (cached) return cached;
 
       try {
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, 1500) : null;
-        const networkRes = await fetch(req, ctrl ? { signal: ctrl.signal } : undefined);
-        if (tid) clearTimeout(tid);
+        const networkRes = await fetch(req);
         if (networkRes && networkRes.ok) {
           const cache = await caches.open(CACHE_NAME);
           cache.put(req, networkRes.clone());
         }
         return networkRes;
       } catch {
-        return (await getCachedDoc()) || Response.error();
+        return Response.error();
       }
     })());
     return;
   }
 
-  // 3. Scripts & Stylesheets: Network-First with 1.5s timeout fallback to cache
+  // 3. Scripts & Stylesheets: Cache-First so UI never silently swaps before user clicks Update Now!
   if (url.pathname.startsWith('/js/') || url.pathname.startsWith('/css/')) {
     e.respondWith((async () => {
+      const cached = await caches.match(req);
+      if (cached) return cached;
       try {
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, 1500) : null;
-        const networkRes = await fetch(req, ctrl ? { signal: ctrl.signal } : undefined);
-        if (tid) clearTimeout(tid);
+        const networkRes = await fetch(req);
         if (networkRes && networkRes.ok) {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, networkRes.clone()));
         }
         return networkRes;
       } catch {
-        return (await caches.match(req)) || Response.error();
+        return Response.error();
       }
     })());
     return;
