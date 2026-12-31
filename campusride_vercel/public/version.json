@@ -1,0 +1,11 @@
+{
+  "version": "2026.12.31.11",
+  "title": "CampusRide Update Ready",
+  "notes": [
+    "New 4-Role Glassmorphism themes (Secure Emerald, Calm Navy Trust, Bold Amber Drive, Executive Purple)",
+    "Smart In-App Updater — update instantly without reinstalling APK or EXE",
+    "Private Admin-only Docs & QR Vault at /docs",
+    "Improved Notification Bell re-permission flow"
+  ],
+  "releasedAt": "2026-12-31"
+}
