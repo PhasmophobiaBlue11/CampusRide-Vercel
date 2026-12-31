@@ -1439,7 +1439,11 @@
         } catch {}
       }
 
-      if ('Notification' in window) {
+      // Windows Desktop EXE app uses native tray notifications — skip browser Notification.permission lock!
+      const qsExe = new URLSearchParams(window.location.search || '');
+      const isDesktopExe = Boolean(window.__crPcTrayActive || qsExe.get('app') === 'exe' || sessionStorage.getItem('campusride_exe_session') === '1');
+
+      if (!isDesktopExe && 'Notification' in window) {
         let perm = Notification.permission;
         if (perm === 'default') {
           try { perm = await Notification.requestPermission(); } catch {}
@@ -1448,17 +1452,7 @@
           this.syncBellButtons();
           this.syncSwNotifState(false);
           if (perm === 'denied') {
-            if (typeof window.crAlert === 'function') {
-              window.crAlert({
-                title: 'Notifications Blocked in Browser',
-                message: 'You previously denied notifications. Tap the 🔒 Lock / Site Settings icon in your browser address bar, set Notifications to Allow, then tap the bell icon again.',
-                tone: 'warning',
-                icon: '🔕',
-                badge: 'Permission Needed'
-              });
-            } else if (typeof window.showToast === 'function') {
-              window.showToast('🔕 Notifications are blocked in browser settings — allow them to enable alerts.', 'warning');
-            }
+            this.showBlockedHelperModal();
           } else if (typeof window.showToast === 'function') {
             window.showToast('🔕 Notification permission was not granted.', 'info');
           }
@@ -1481,6 +1475,63 @@
     },
     toggle() {
       return this.setEnabled(!this.isEnabled());
+    },
+    showBlockedHelperModal() {
+      if (document.getElementById('cr-notif-blocked-modal')) return;
+      const ua = navigator.userAgent || '';
+      const isEdge = /Edg\//i.test(ua);
+      const settingsUrl = isEdge ? 'edge://settings/content/notifications' : 'chrome://settings/content/notifications';
+      const browserName = isEdge ? 'Edge' : 'Chrome / Browser';
+      const isDark = document.documentElement.classList.contains('dark');
+      const cardBg = isDark ? 'rgba(13, 18, 32, 0.97)' : '#ffffff';
+      const textMain = isDark ? '#f8fafc' : '#0f172a';
+      const textSub = isDark ? '#cbd5e1' : '#475569';
+
+      const modal = document.createElement('div');
+      modal.id = 'cr-notif-blocked-modal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:2147483001;background:rgba(2,6,23,0.72);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Plus Jakarta Sans","Inter","Segoe UI",sans-serif;';
+      modal.innerHTML = `
+        <div style="width:100%;max-width:390px;background:${cardBg};color:${textMain};border:1.5px solid rgba(245,158,11,0.5);border-radius:22px;padding:24px;box-shadow:0 24px 60px -14px rgba(0,0,0,0.75);text-align:center;">
+          <div style="font-size:38px;margin-bottom:8px;">🔕</div>
+          <div style="font-size:18px;font-weight:900;margin-bottom:8px;">Unblock Notifications in ${browserName}</div>
+          <p style="font-size:12.5px;color:${textSub};line-height:1.5;margin-bottom:14px;">
+            Your browser blocked notifications for this site. Copy the settings link below, paste it in a new tab, and switch <b>bvmcampusride.vercel.app</b> to <b>Allow</b>:
+          </p>
+          <div style="padding:9px 12px;border-radius:10px;background:${isDark ? 'rgba(255,255,255,0.06)' : '#f1f5f9'};border:1px solid ${isDark ? 'rgba(255,255,255,0.14)' : '#cbd5e1'};font-family:monospace;font-size:11.5px;word-break:break-all;margin-bottom:12px;">
+            ${settingsUrl}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="cr-copy-notif-settings" style="width:100%;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-weight:900;font-size:13px;cursor:pointer;">
+              📋 Copy Settings Link
+            </button>
+            <button type="button" id="cr-recheck-notif-perm" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid rgba(16,185,129,0.55);background:rgba(16,185,129,0.14);color:${isDark ? '#6ee7b7' : '#047857'};font-weight:800;font-size:12.5px;cursor:pointer;">
+              ✓ I Allowed It — Turn ON
+            </button>
+            <button type="button" id="cr-close-notif-blocked" style="width:100%;padding:9px;border-radius:12px;border:none;background:transparent;color:${textSub};font-weight:700;font-size:12px;cursor:pointer;">
+              Close
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      modal.querySelector('#cr-copy-notif-settings').onclick = (e) => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(settingsUrl);
+          }
+          e.currentTarget.textContent = '✓ Copied! Paste in a new tab';
+        } catch {}
+      };
+      modal.querySelector('#cr-recheck-notif-perm').onclick = async () => {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          modal.remove();
+          await this.setEnabled(true);
+        } else if (typeof window.showToast === 'function') {
+          window.showToast('Still blocked in browser settings — set Notifications to Allow first.', 'warning');
+        }
+      };
+      modal.querySelector('#cr-close-notif-blocked').onclick = () => modal.remove();
     },
     async onPermissionReturn() {
       try {
