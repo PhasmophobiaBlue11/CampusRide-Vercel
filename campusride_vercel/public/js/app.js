@@ -1409,19 +1409,14 @@
               setTimeout(async () => {
                 if (!rearmedOnce && getState() === 'granted' && this.isManualEnabled()) {
                   rearmedOnce = true;
-                  this.syncBellButtons();
-                  this.syncSwNotifState(true);
-                  if (window.api && window.api.token) {
-                    await window.api.request('/api/push/preference', { method: 'POST', body: JSON.stringify({ enabled: true }) }).catch(() => {});
-                  }
-                  if (window.syncCampusRideNativeBridge) window.syncCampusRideNativeBridge();
-                  if (window.ParentHomePage && window.currentUser) window.ParentHomePage.initPushBanner(window.currentUser);
+                  await this.onPermissionReturn();
+                  if (typeof window.showToast === 'function') window.showToast('🔔 Notifications turned ON', 'success');
                 }
               }, ms);
             });
             this.syncBellButtons();
             if (typeof window.showToast === 'function') {
-              window.showToast('🔔 Please tap Allow on the notification permission prompt to turn alerts ON.', 'info');
+              window.showToast('🔔 Tap Allow on the prompt or enable Notifications in App Settings to turn alerts ON.', 'info');
             }
             return this.isEnabled();
           }
@@ -1479,8 +1474,37 @@
     },
     toggle() {
       return this.setEnabled(!this.isEnabled());
+    },
+    async onPermissionReturn() {
+      try {
+        this.syncBellButtons();
+        const permitted = this.hasSystemPermission();
+        if (permitted && this.isManualEnabled()) {
+          this.syncSwNotifState(true);
+          if (window.api && window.api.token) {
+            await window.api.request('/api/push/preference', { method: 'POST', body: JSON.stringify({ enabled: true }) }).catch(() => {});
+          }
+          if (window.syncCampusRideNativeBridge) window.syncCampusRideNativeBridge();
+          if (window.ParentHomePage && window.currentUser && typeof window.ParentHomePage.initPushBanner === 'function') {
+            window.ParentHomePage.initPushBanner(window.currentUser);
+          }
+          await this.subscribeWebPush().catch(() => {});
+        }
+      } catch {}
     }
   };
+
+  // Automatically re-sync bell icon & push subscription when returning from browser/Android Settings
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && window.CampusRideNotif && typeof window.CampusRideNotif.onPermissionReturn === 'function') {
+      window.CampusRideNotif.onPermissionReturn();
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (window.CampusRideNotif && typeof window.CampusRideNotif.syncBellButtons === 'function') {
+      window.CampusRideNotif.syncBellButtons();
+    }
+  });
 
   const PC_TRAY_PORTS = { parent: 47821, driver: 47822, staff: 47823, admin: 47824 };
 
