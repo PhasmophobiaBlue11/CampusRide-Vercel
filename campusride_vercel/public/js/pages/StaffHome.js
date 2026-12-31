@@ -197,34 +197,33 @@ class StaffHomePage {
 
     return `
       <div class="max-w-6xl mx-auto px-4 py-6 space-y-6 animate-fade-in-up">
-        <!-- Bold Dark-Glass Gate Command Hero -->
-        <div class="rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden" style="border-radius:22px;background:linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#064e3b 100%);border:1px solid rgba(52,211,153,0.28);box-shadow:0 16px 38px -12px rgba(15,23,42,0.40);">
-          <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,0.25) 0%,transparent 70%);pointer-events:none;"></div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-white/10 relative">
+        <!-- Glass Flagship Gate Command Hero (Bright Default + Midnight Glass Dark Mode) -->
+        <div class="cr-glass-hero p-5 sm:p-6 relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200/70 dark:border-white/10 relative">
             <div class="flex items-center gap-2.5">
-              <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shadow-lg shadow-emerald-400/50"></span>
-              <h2 class="text-sm sm:text-base font-black text-white uppercase tracking-wider">Gate Activity Today</h2>
+              <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/40"></span>
+              <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white uppercase tracking-wider">Gate Activity Today</h2>
             </div>
             <div class="flex items-center gap-2 text-xs font-extrabold">
-              <span class="px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">🚌 ${driverInside} Vans inside</span>
-              <span class="px-3 py-1 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">👔 ${staffInside} Staff inside</span>
+              <span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-400/15 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-400/30">🚌 ${driverInside} Vans inside</span>
+              <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-400/30">👔 ${staffInside} Staff inside</span>
             </div>
           </div>
           <div class="grid grid-cols-3 gap-3 sm:gap-4 text-center relative">
-            <div class="p-3 sm:p-4 rounded-2xl bg-white/5 border border-white/10">
-              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-300">🟢 In Campus</div>
-              <div class="text-3xl sm:text-4xl font-black text-white mt-1">${currentlyInside}</div>
-              <div class="text-[11px] text-slate-300 hidden sm:block mt-0.5 font-medium">active on campus</div>
+            <div class="cr-glass-stat p-3 sm:p-4">
+              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">🟢 In Campus</div>
+              <div class="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mt-1">${currentlyInside}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-300 hidden sm:block mt-0.5 font-semibold">active on campus</div>
             </div>
-            <div class="p-3 sm:p-4 rounded-2xl bg-white/5 border border-white/10">
-              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-300">🔵 Entries</div>
-              <div class="text-3xl sm:text-4xl font-black text-sky-300 mt-1">${stats.entry || 0}</div>
-              <div class="text-[11px] text-slate-300 hidden sm:block mt-0.5 font-medium">gate arrivals</div>
+            <div class="cr-glass-stat p-3 sm:p-4">
+              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">🔵 Entries</div>
+              <div class="text-3xl sm:text-4xl font-black text-sky-600 dark:text-sky-300 mt-1">${stats.entry || 0}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-300 hidden sm:block mt-0.5 font-semibold">gate arrivals</div>
             </div>
-            <div class="p-3 sm:p-4 rounded-2xl bg-white/5 border border-white/10">
-              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-purple-300">🟣 Exits</div>
-              <div class="text-3xl sm:text-4xl font-black text-purple-300 mt-1">${stats.exit || 0}</div>
-              <div class="text-[11px] text-slate-300 hidden sm:block mt-0.5 font-medium">gate departures</div>
+            <div class="cr-glass-stat p-3 sm:p-4">
+              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-300">🟣 Exits</div>
+              <div class="text-3xl sm:text-4xl font-black text-purple-600 dark:text-purple-300 mt-1">${stats.exit || 0}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-300 hidden sm:block mt-0.5 font-semibold">gate departures</div>
             </div>
           </div>
         </div>

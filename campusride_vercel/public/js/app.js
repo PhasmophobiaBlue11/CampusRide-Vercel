@@ -167,63 +167,62 @@
 
         appEl.innerHTML = `
           <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative z-10">
-            <div class="w-full max-w-lg rounded-3xl p-6 sm:p-8 text-center animate-fade-in-up space-y-6 relative overflow-hidden" style="border-radius:26px;background:linear-gradient(160deg,rgba(15,23,42,0.97) 0%,rgba(30,41,59,0.96) 100%);border:1px solid rgba(148,163,184,0.22);box-shadow:0 24px 60px -15px rgba(15,23,42,0.55),inset 0 1px 0 rgba(255,255,255,0.12);">
-              <div style="position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.22) 0%,transparent 70%);pointer-events:none;"></div>
+            <div class="cr-glass-hero w-full max-w-lg p-6 sm:p-8 text-center animate-fade-in-up space-y-6 relative overflow-hidden">
               <div class="relative space-y-3">
-                <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl shadow-lg" style="background:linear-gradient(135deg,#2563eb 0%,#06b6d4 100%);box-shadow:0 10px 25px -5px rgba(37,99,235,0.55);">
+                <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl shadow-lg text-white" style="background:linear-gradient(135deg,#2563eb 0%,#06b6d4 100%);box-shadow:0 10px 25px -5px rgba(37,99,235,0.45);">
                   🚌
                 </div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest" style="background:rgba(56,189,248,0.12);color:#7dd3fc;border:1px solid rgba(56,189,248,0.25);">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-sky-100 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-300/60 dark:border-sky-400/25">
                   <span>✨</span><span>CampusRide Transit</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Please Specify Role</h1>
-                <p class="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto">
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-950 dark:text-white tracking-tight">Please Specify Role</h1>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-sm mx-auto font-medium">
                   Select your portal below to launch your dedicated workspace:
                 </p>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left relative">
-                <a href="/driver${linkSuffix}" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(145deg,rgba(245,158,11,0.18) 0%,rgba(217,119,6,0.08) 100%);border:1px solid rgba(251,191,36,0.35);text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,0.35);" class="hover:scale-[1.02] active:scale-[0.98] transition">
+                <a href="/driver${linkSuffix}" class="cr-card p-4 no-underline text-inherit hover:border-amber-500 transition flex flex-col justify-between gap-3">
                   <div class="flex items-center justify-between">
-                    <span style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 14px rgba(217,119,6,0.4);">🚌</span>
-                    <span style="background:rgba(251,191,36,0.16);color:#fcd34d;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;font-family:monospace;">/driver${linkSuffix} →</span>
+                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-xl shadow-md shadow-amber-500/25">🚌</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-black font-mono">/driver${linkSuffix} →</span>
                   </div>
                   <div>
-                    <div class="text-sm font-black text-white leading-tight">Driver Portal</div>
-                    <div class="text-[11px] text-slate-300 font-medium mt-1">Students pickup & drop console</div>
+                    <div class="text-sm font-black text-slate-900 dark:text-white leading-tight">Driver Portal</div>
+                    <div class="text-[11px] text-slate-600 dark:text-slate-300 font-semibold mt-1">Students pickup & drop console</div>
                   </div>
                 </a>
 
-                <a href="/parent${linkSuffix}" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(145deg,rgba(59,130,246,0.20) 0%,rgba(37,99,235,0.08) 100%);border:1px solid rgba(96,165,250,0.38);text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,0.35);" class="hover:scale-[1.02] active:scale-[0.98] transition">
+                <a href="/parent${linkSuffix}" class="cr-card p-4 no-underline text-inherit hover:border-blue-500 transition flex flex-col justify-between gap-3">
                   <div class="flex items-center justify-between">
-                    <span style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 14px rgba(37,99,235,0.45);">👨‍👩‍👧</span>
-                    <span style="background:rgba(96,165,250,0.16);color:#93c5fd;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;font-family:monospace;">/parent${linkSuffix} →</span>
+                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xl shadow-md shadow-blue-500/25">👨‍👩‍👧</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-800 dark:text-blue-300 text-[10px] font-black font-mono">/parent${linkSuffix} →</span>
                   </div>
                   <div>
-                    <div class="text-sm font-black text-white leading-tight">Parent Portal</div>
-                    <div class="text-[11px] text-slate-300 font-medium mt-1">Student transit status & safety</div>
+                    <div class="text-sm font-black text-slate-900 dark:text-white leading-tight">Parent Portal</div>
+                    <div class="text-[11px] text-slate-600 dark:text-slate-300 font-semibold mt-1">Student transit status & safety</div>
                   </div>
                 </a>
 
-                <a href="/staff${linkSuffix}" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(145deg,rgba(16,185,129,0.20) 0%,rgba(5,150,105,0.08) 100%);border:1px solid rgba(52,211,153,0.38);text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,0.35);" class="hover:scale-[1.02] active:scale-[0.98] transition">
+                <a href="/staff${linkSuffix}" class="cr-card p-4 no-underline text-inherit hover:border-emerald-500 transition flex flex-col justify-between gap-3">
                   <div class="flex items-center justify-between">
-                    <span style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 14px rgba(5,150,105,0.45);">🛂</span>
-                    <span style="background:rgba(52,211,153,0.16);color:#6ee7b7;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;font-family:monospace;">/staff${linkSuffix} →</span>
+                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/25">🛂</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[10px] font-black font-mono">/staff${linkSuffix} →</span>
                   </div>
                   <div>
-                    <div class="text-sm font-black text-white leading-tight">Gate Security & Staff</div>
-                    <div class="text-[11px] text-slate-300 font-medium mt-1">Entry/exit pass & plate scanning</div>
+                    <div class="text-sm font-black text-slate-900 dark:text-white leading-tight">Gate Security & Staff</div>
+                    <div class="text-[11px] text-slate-600 dark:text-slate-300 font-semibold mt-1">Entry/exit pass & plate scanning</div>
                   </div>
                 </a>
 
-                <a href="/admin${linkSuffix}" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(145deg,rgba(168,85,247,0.20) 0%,rgba(126,34,206,0.08) 100%);border:1px solid rgba(192,132,252,0.38);text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,0.35);" class="hover:scale-[1.02] active:scale-[0.98] transition">
+                <a href="/admin${linkSuffix}" class="cr-card p-4 no-underline text-inherit hover:border-purple-500 transition flex flex-col justify-between gap-3">
                   <div class="flex items-center justify-between">
-                    <span style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#7e22ce);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 14px rgba(126,34,206,0.45);">🛡️</span>
-                    <span style="background:rgba(192,132,252,0.16);color:#d8b4fe;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;font-family:monospace;">/admin${linkSuffix} →</span>
+                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center text-xl shadow-md shadow-purple-500/25">🛡️</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-500/15 text-purple-800 dark:text-purple-300 text-[10px] font-black font-mono">/admin${linkSuffix} →</span>
                   </div>
                   <div>
-                    <div class="text-sm font-black text-white leading-tight">Master Administrator</div>
-                    <div class="text-[11px] text-slate-300 font-medium mt-1">System administration</div>
+                    <div class="text-sm font-black text-slate-900 dark:text-white leading-tight">Master Administrator</div>
+                    <div class="text-[11px] text-slate-600 dark:text-slate-300 font-semibold mt-1">System administration</div>
                   </div>
                 </a>
               </div>
