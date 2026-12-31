@@ -56,11 +56,11 @@
     if (host.startsWith('staff.') || host.includes('-staff') || host.endsWith('.staff') || host.includes('.staff.')) return 'staff';
     if (host.startsWith('admin.') || host.includes('-admin') || host.endsWith('.admin') || host.includes('.admin.')) return 'admin';
 
-    // 2. Pathname: /driver, /parent, /staff, /admin
-    if (pathname === '/driver' || pathname.startsWith('/driver/') || pathname === '/driver.html') return 'driver';
-    if (pathname === '/parent' || pathname.startsWith('/parent/') || pathname === '/parent.html') return 'parent';
-    if (pathname === '/staff' || pathname.startsWith('/staff/') || pathname === '/staff.html') return 'staff';
-    if (pathname === '/admin' || pathname.startsWith('/admin/') || pathname === '/admin.html') return 'admin';
+    // 2. Pathname: /driver, /parent, /staff, /admin (including *-mobile.html wrappers)
+    if (pathname === '/driver' || pathname.startsWith('/driver/') || pathname === '/driver.html' || pathname === '/driver-mobile.html') return 'driver';
+    if (pathname === '/parent' || pathname.startsWith('/parent/') || pathname === '/parent.html' || pathname === '/parent-mobile.html') return 'parent';
+    if (pathname === '/staff' || pathname.startsWith('/staff/') || pathname === '/staff.html' || pathname === '/staff-mobile.html') return 'staff';
+    if (pathname === '/admin' || pathname.startsWith('/admin/') || pathname === '/admin.html' || pathname === '/admin-mobile.html') return 'admin';
 
     // 3. Hash: #/driver, #/parent, #/staff, #/admin
     if (hash === '#/driver' || hash.startsWith('#/driver')) return 'driver';
