@@ -109,17 +109,10 @@ class LiveMapPage {
           </div>
           <div class="flex items-center gap-2">
             ${!isParent ? `
-              <button type="button" id="staff-map-recenter-btn" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm cursor-pointer">
-                🎯 Recenter
-              </button>
               <button type="button" id="staff-map-fit-btn" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer">
                 🌐 Fit All Vans
               </button>
-            ` : `
-              <button type="button" id="parent-map-center-btn" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm cursor-pointer">
-                🎯 Recenter
-              </button>
-            `}
+            ` : ''}
             <button type="button" id="staff-map-refresh-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-600/20 cursor-pointer">
               🔄 Refresh
             </button>
@@ -139,9 +132,14 @@ class LiveMapPage {
           </div>
         ` : ''}
 
-        <!-- Embedded Live Interactive Map -->
+        <!-- Embedded Live Interactive Map with Floating In-Map Recenter Button -->
         <div class="cr-card p-2 sm:p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md">
-          <div id="staff-fleet-map-canvas" style="width:100%;height:420px;min-height:420px;position:relative;border-radius:16px;overflow:hidden;" class="border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"></div>
+          <div style="position:relative;width:100%;height:420px;min-height:420px;border-radius:16px;overflow:hidden;" class="border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+            <div id="staff-fleet-map-canvas" style="width:100%;height:100%;position:relative;"></div>
+            <button type="button" id="${isParent ? 'parent-map-center-btn' : 'staff-map-recenter-btn'}" title="Recenter Map" style="position:absolute;bottom:14px;right:14px;z-index:600;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:9999px;background:rgba(15,23,42,0.90);color:#ffffff;border:1.5px solid rgba(56,189,248,0.55);font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px -6px rgba(0,0,0,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);">
+              <span>🎯</span><span>Recenter</span>
+            </button>
+          </div>
         </div>
 
         ${!isParent ? `
@@ -277,9 +275,24 @@ class LiveMapPage {
     LiveMapPage.locsMap = new Map(relevant.map(l => [l.van_id, l]));
 
     if (LiveMapPage.liveMap) {
-      const listToShow = (LiveMapPage.isParentView && LiveMapPage.selectedVanId)
+      // Strictly show ONLY the selected van on the map whenever one is selected (Parent or Staff)
+      const listToShow = LiveMapPage.selectedVanId
         ? relevant.filter(l => l.van_id === LiveMapPage.selectedVanId)
         : relevant;
+      if (LiveMapPage.selectedVanId) {
+        for (const [vid, m] of LiveMapPage.liveMap.vanMarkers.entries()) {
+          if (vid !== LiveMapPage.selectedVanId) {
+            try { m.remove(); } catch {}
+            LiveMapPage.liveMap.vanMarkers.delete(vid);
+          }
+        }
+        for (const [vid, tl] of LiveMapPage.liveMap.vanTrailLines.entries()) {
+          if (vid !== LiveMapPage.selectedVanId) {
+            try { tl.remove(); } catch {}
+            LiveMapPage.liveMap.vanTrailLines.delete(vid);
+          }
+        }
+      }
       LiveMapPage.liveMap.setVans(listToShow.map(l => ({
         ...l,
         van_label: l.van_label || l.driver_label || (LiveMapPage.vans.find(v => v.id === l.van_id)?.label) || 'Van'
@@ -347,6 +360,20 @@ class LiveMapPage {
       btn.onclick = () => {
         const vanId = btn.getAttribute('data-focus-van');
         if (vanId && LiveMapPage.liveMap) {
+          LiveMapPage.selectedVanId = vanId;
+          for (const [vid, m] of LiveMapPage.liveMap.vanMarkers.entries()) {
+            if (vid !== vanId) {
+              try { m.remove(); } catch {}
+              LiveMapPage.liveMap.vanMarkers.delete(vid);
+            }
+          }
+          for (const [vid, tl] of LiveMapPage.liveMap.vanTrailLines.entries()) {
+            if (vid !== vanId) {
+              try { tl.remove(); } catch {}
+              LiveMapPage.liveMap.vanTrailLines.delete(vid);
+            }
+          }
+          LiveMapPage.refreshDomFromLocations([...LiveMapPage.locsMap.values()]);
           LiveMapPage.liveMap.focusVan(vanId);
           const canvas = document.getElementById('staff-fleet-map-canvas');
           if (canvas) canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -390,10 +417,12 @@ class LiveMapPage {
     const fitBtn = document.getElementById('staff-map-fit-btn');
     if (fitBtn) {
       fitBtn.onclick = () => {
+        LiveMapPage.selectedVanId = null;
         if (LiveMapPage.liveMap) {
           LiveMapPage.liveMap.focusedVanId = null;
           LiveMapPage.liveMap.followMode = false;
           LiveMapPage.liveMap.hasFittedOnce = false;
+          LiveMapPage.refreshDomFromLocations([...LiveMapPage.locsMap.values()]);
           LiveMapPage.liveMap.fitBoundsIfNeeded();
         }
       };
@@ -403,7 +432,7 @@ class LiveMapPage {
     if (staffRecenterBtn) {
       staffRecenterBtn.onclick = () => {
         if (LiveMapPage.liveMap) {
-          LiveMapPage.liveMap.recenter();
+          LiveMapPage.liveMap.recenter(LiveMapPage.selectedVanId || undefined);
         }
       };
     }
@@ -446,7 +475,7 @@ class LiveMapPage {
         if (LiveMapPage.isParentView && !LiveMapPage.vans.some(v => v.id === payload.van_id)) return;
         const merged = { ...(LiveMapPage.locsMap.get(payload.van_id) || {}), ...payload };
         LiveMapPage.locsMap.set(payload.van_id, merged);
-        if (LiveMapPage.liveMap && (!LiveMapPage.isParentView || payload.van_id === LiveMapPage.selectedVanId)) {
+        if (LiveMapPage.liveMap && (!LiveMapPage.selectedVanId || payload.van_id === LiveMapPage.selectedVanId)) {
           LiveMapPage.liveMap.updateVanLocation(merged);
         }
         LiveMapPage.updateSelectedVanTelemetryText();
