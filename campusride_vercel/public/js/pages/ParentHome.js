@@ -731,17 +731,14 @@ class ParentHomePage {
     `;
     document.body.appendChild(modal);
 
-    modal.querySelector('#push-modal-allow-btn').onclick = async () => {
-      const btn = modal.querySelector('#push-modal-allow-btn');
-      btn.disabled = true;
-      btn.textContent = 'Allowing...';
+    modal.querySelector('#push-modal-allow-btn').onclick = () => {
+      // Close custom modal immediately so the browser/Android permission prompt appears cleanly
+      // without ever getting stuck on "Allowing..." while push subscription syncs in background.
+      try { sessionStorage.setItem('campusride_push_prompt_dismissed', '1'); } catch {}
+      modal.remove();
       try {
-        await onAllow();
-        modal.remove();
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = '🔔 Allow Notifications Now';
-      }
+        Promise.resolve(onAllow()).catch(() => {});
+      } catch {}
     };
     modal.querySelector('#push-modal-later-btn').onclick = () => {
       try { sessionStorage.setItem('campusride_push_prompt_dismissed', '1'); } catch {}
