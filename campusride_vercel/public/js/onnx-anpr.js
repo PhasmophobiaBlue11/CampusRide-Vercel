@@ -242,23 +242,50 @@
     return m ? m[0] : null;
   }
 
+  function enhanceContrast(canvasEl) {
+    try {
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      if (!w || !h) return;
+      const ctx = canvasEl.getContext('2d', { willReadFrequently: true });
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+      let minL = 255, maxL = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (l < minL) minL = l;
+        if (l > maxL) maxL = l;
+      }
+      const span = Math.max(18, maxL - minL);
+      const scale = 255 / span;
+      for (let i = 0; i < d.length; i += 4) {
+        d[i] = Math.max(0, Math.min(255, (d[i] - minL) * scale));
+        d[i + 1] = Math.max(0, Math.min(255, (d[i + 1] - minL) * scale));
+        d[i + 2] = Math.max(0, Math.min(255, (d[i + 2] - minL) * scale));
+      }
+      ctx.putImageData(img, 0, 0);
+    } catch {}
+  }
+
   async function detectAndRecognize(srcCanvas, onProgress) {
     await ensureModelsLoaded(onProgress);
 
-    const boxes = await detectPlateBoxes(srcCanvas, 0.25);
+    const boxes = await detectPlateBoxes(srcCanvas, 0.22);
     if (!boxes.length) {
       return { plate: null, confidence: 0, plateDetected: false, rawText: '' };
     }
 
     const W = srcCanvas.width;
     const H = srcCanvas.height;
+    const maxBoxes = Math.min(3, boxes.length);
+    let lastRaw = '';
 
-    for (let bi = 0; bi < 1; bi++) {
+    for (let bi = 0; bi < maxBoxes; bi++) {
       const b = boxes[bi];
       const bw = (b.x2 - b.x1) * W;
       const bh = (b.y2 - b.y1) * H;
-      const padX = Math.round(bw * 0.06);
-      const padY = Math.round(bh * 0.08);
+      const padX = Math.round(bw * 0.08);
+      const padY = Math.round(bh * 0.10);
       const sx = Math.max(0, Math.round(b.x1 * W) - padX);
       const sy = Math.max(0, Math.round(b.y1 * H) - padY);
       const ex = Math.min(W, Math.round(b.x2 * W) + padX);
@@ -266,12 +293,13 @@
       const cw = Math.max(16, ex - sx);
       const ch = Math.max(16, ey - sy);
 
-      // 1. Full plate crop recognition
+      // 1. Raw full-plate recognition (fastest path)
       cropCanvas.width = cw;
       cropCanvas.height = ch;
       cropCtx.drawImage(srcCanvas, sx, sy, cw, ch, 0, 0, cw, ch);
 
       const fullRes = await recognizeCrop(cropCanvas);
+      lastRaw = fullRes.text || lastRaw;
       const fullPlate = extractFromText(fullRes.text);
       if (fullPlate) {
         return {
@@ -282,22 +310,37 @@
         };
       }
 
-      // 2. Two-line Indian plate split (top half + bottom half) if aspect ratio is square/tall
+      // 2. Auto contrast-enhanced pass (handles glare, shade & low contrast automatically)
+      enhanceContrast(cropCanvas);
+      const enhRes = await recognizeCrop(cropCanvas);
+      lastRaw = enhRes.text || lastRaw;
+      const enhPlate = extractFromText(enhRes.text);
+      if (enhPlate) {
+        return {
+          plate: enhPlate,
+          confidence: enhRes.conf,
+          plateDetected: true,
+          rawText: enhRes.text
+        };
+      }
+
+      // 3. Two-line Indian plate split (top half + bottom half) if aspect ratio is square/tall
       if (ch / cw > 0.34) {
-        const topH = Math.max(12, Math.round(ch * 0.55));
-        const botY = Math.max(0, Math.round(ch * 0.44));
+        const topH = Math.max(12, Math.round(ch * 0.56));
+        const botY = Math.max(0, Math.round(ch * 0.42));
         const botH = Math.max(12, ch - botY);
 
         lineCanvas.width = cw;
         lineCanvas.height = topH;
-        lineCtx.drawImage(srcCanvas, sx, sy, cw, topH, 0, 0, cw, topH);
+        lineCtx.drawImage(cropCanvas, 0, 0, cw, topH, 0, 0, cw, topH);
         const topRes = await recognizeCrop(lineCanvas);
 
         lineCanvas.height = botH;
-        lineCtx.drawImage(srcCanvas, sx, sy + botY, cw, botH, 0, 0, cw, botH);
+        lineCtx.drawImage(cropCanvas, 0, botY, cw, botH, 0, 0, cw, botH);
         const botRes = await recognizeCrop(lineCanvas);
 
         const combined = `${topRes.text} ${botRes.text}`;
+        lastRaw = combined || lastRaw;
         const twoLinePlate = extractFromText(combined);
         if (twoLinePlate) {
           return {
@@ -310,7 +353,7 @@
       }
     }
 
-    return { plate: null, confidence: 0, plateDetected: true, rawText: '' };
+    return { plate: null, confidence: 0, plateDetected: true, rawText: lastRaw };
   }
 
   global.CampusRideONNX = {

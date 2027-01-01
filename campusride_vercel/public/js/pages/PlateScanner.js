@@ -123,11 +123,6 @@ class PlateScannerPage {
             </button>
           </div>
 
-          <!-- Instant One-Tap Scan Button -->
-          <button type="button" id="plate-capture-now-btn" class="cr-cta-emerald w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition">
-            <span>📸</span><span>Scan Plate Now</span>
-          </button>
-
           <!-- Connected USB / Phone Camera Selector -->
           <div id="plate-camera-selector-row" class="hidden flex items-center gap-2 text-left bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">📹 Camera:</span>
@@ -287,8 +282,8 @@ class PlateScannerPage {
     cvCanvas.height = cvSize;
     cvCanvas.getContext('2d').drawImage(videoEl, cloudX, cloudY, cloudW, cloudH, 0, 0, cvSize, cvSize);
 
-    // Skip heavy Otsu CPU binarization when ONNX AI engine is ready
-    if (window.CampusRideONNX && typeof window.CampusRideONNX.isReady === 'function' && window.CampusRideONNX.isReady()) {
+    // Skip heavy Otsu CPU binarization whenever ONNX AI engine is available (even while warming up)
+    if (window.CampusRideONNX) {
       return { ocrCanvas: cvCanvas, fullCanvas: cvCanvas, snapshotJpeg };
     }
 
@@ -708,8 +703,8 @@ class PlateScannerPage {
         }
       }
 
-      const minConf = usedOnnx ? 30 : 18;
-      const instantConf = usedOnnx ? 50 : 40;
+      const minConf = usedOnnx ? 24 : 18;
+      const instantConf = usedOnnx ? 40 : 35;
 
       if (!plate || conf < minConf) {
         if (strongPlateVisible) {
@@ -850,28 +845,17 @@ class PlateScannerPage {
     };
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
-    // Always use our own built-in CampusRide ONNX AI engine (never route through Gemini by default)
+    // Always use our own built-in CampusRide ONNX AI engine (100% automatic, zero button click needed)
     PlateScannerPage.scannerEngine = 'onnx';
     PlateScannerPage.autoScanEnabled = true;
     PlateScannerPage.setLiveReadout('Starting CampusRide AI...');
     await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
 
-    const capNowBtn = document.getElementById('plate-capture-now-btn');
-    if (capNowBtn) {
-      capNowBtn.onclick = async () => {
-        capNowBtn.disabled = true;
-        capNowBtn.innerHTML = '<span>⏳</span><span>Reading Plate...</span>';
-        await PlateScannerPage.scanFrame(true);
-        capNowBtn.disabled = false;
-        capNowBtn.innerHTML = '<span>📸</span><span>Scan Plate Now</span>';
-      };
-    }
-
     if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
       window.CampusRideONNX.ensureModelsLoaded((msg) => {
         PlateScannerPage.setLiveReadout(msg);
       }).then(() => {
-        PlateScannerPage.setLiveReadout('CampusRide AI Ready');
+        PlateScannerPage.setLiveReadout('AI Auto-Scan Ready');
       }).catch(() => {
         PlateScannerPage.setLiveReadout('Using Backup CV Scanner');
         PlateScannerPage.ensureOcrWorker().catch(() => {});
