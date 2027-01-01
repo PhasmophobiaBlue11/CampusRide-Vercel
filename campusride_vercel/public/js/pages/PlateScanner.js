@@ -12,7 +12,7 @@ class PlateScannerPage {
   static cloudEnabled = false;
   static geminiEnabled = false;
   static cloudProvider = 'local';
-  static scannerEngine = 'smart'; // Smart Web Scanner (Zero-setup: Cloud ANPR if configured, else Built-in CV AI)
+  static scannerEngine = 'onnx'; // Built-in CampusRide AI (YOLOv9 + PP-OCRv4 ONNX — fast, unlimited, no external API)
   static cvBlurrySince = 0;
   static zoomLevel = 1.0;
   static torchOn = false;
@@ -123,6 +123,11 @@ class PlateScannerPage {
             </button>
           </div>
 
+          <!-- Instant One-Tap Scan Button -->
+          <button type="button" id="plate-capture-now-btn" class="cr-cta-emerald w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition">
+            <span>📸</span><span>Scan Plate Now</span>
+          </button>
+
           <!-- Connected USB / Phone Camera Selector -->
           <div id="plate-camera-selector-row" class="hidden flex items-center gap-2 text-left bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">📹 Camera:</span>
@@ -173,8 +178,13 @@ class PlateScannerPage {
     `;
   }
 
-  static setLiveReadout() {
-    // Removed overlay text inside camera box per user preference
+  static setLiveReadout(msg) {
+    const el = document.getElementById('plate-engine-status');
+    if (!el || !msg) return;
+    const isErr = /unavailable|failed|error/i.test(msg);
+    const isReady = /Ready|Plate Read|Verified/i.test(msg);
+    const dot = isErr ? 'bg-rose-500' : (isReady ? 'bg-emerald-500 animate-ping' : 'bg-amber-400 animate-pulse');
+    el.innerHTML = `<span class="w-2 h-2 rounded-full ${dot}"></span><span class="truncate max-w-[165px]">${String(msg).replace(/</g, '&lt;')}</span>`;
   }
 
   static normalizePlate(str) {
@@ -611,7 +621,9 @@ class PlateScannerPage {
         return;
       }
 
-      const useCloudApi = (PlateScannerPage.scannerEngine === 'gemini') || (PlateScannerPage.scannerEngine === 'smart' && PlateScannerPage.cloudEnabled) || (PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled);
+      // Always prioritize built-in CampusRide ONNX AI (YOLOv9 + PP-OCRv4 — unlimited, fast, local).
+      // Only call external cloud API when user explicitly selects cloud mode.
+      const useCloudApi = (PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled);
       if (useCloudApi) {
         if (!isManualTrigger) {
           const nowMs = Date.now();
@@ -696,8 +708,8 @@ class PlateScannerPage {
         }
       }
 
-      const minConf = usedOnnx ? 35 : 18;
-      const instantConf = usedOnnx ? 62 : 44;
+      const minConf = usedOnnx ? 30 : 18;
+      const instantConf = usedOnnx ? 50 : 40;
 
       if (!plate || conf < minConf) {
         if (strongPlateVisible) {
@@ -749,8 +761,8 @@ class PlateScannerPage {
     }
     if (!PlateScannerPage.autoScanEnabled || !PlateScannerPage.stream) return;
     const loopDelay = (window.CampusRideONNX && window.CampusRideONNX.isReady && window.CampusRideONNX.isReady())
-      ? 60
-      : ((PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled) ? 100 : 160);
+      ? 45
+      : ((PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled) ? 100 : 140);
     PlateScannerPage.autoTimer = setTimeout(async () => {
       await PlateScannerPage.scanFrame(false);
       PlateScannerPage.scheduleAutoLoop();
@@ -788,7 +800,7 @@ class PlateScannerPage {
       }
 
       if (statusEl) {
-        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + Gemini Vision Ready</span>`;
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + CampusRide AI Ready</span>`;
       }
       PlateScannerPage.scheduleAutoLoop();
     } catch (err) {
@@ -828,7 +840,7 @@ class PlateScannerPage {
       PlateScannerPage.cloudProvider = (st && st.provider) || 'local';
       const cvBtn = document.getElementById('plate-engine-cv-btn');
       if (cvBtn) {
-        cvBtn.innerHTML = '<span>⚡</span><span>Gemini Vision</span>';
+        cvBtn.innerHTML = '<span>⚡</span><span>CampusRide AI</span>';
       }
     } catch {}
 
@@ -838,26 +850,34 @@ class PlateScannerPage {
     };
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
-    PlateScannerPage.scannerEngine = 'smart';
+    // Always use our own built-in CampusRide ONNX AI engine (never route through Gemini by default)
+    PlateScannerPage.scannerEngine = 'onnx';
     PlateScannerPage.autoScanEnabled = true;
-    PlateScannerPage.setLiveReadout('Point camera at number plate');
+    PlateScannerPage.setLiveReadout('Starting CampusRide AI...');
     await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
-    if (!PlateScannerPage.cloudEnabled) {
-      if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
-        window.CampusRideONNX.ensureModelsLoaded((msg) => {
-          PlateScannerPage.setLiveReadout(msg);
-        }).then(() => {
-          PlateScannerPage.setLiveReadout('Point camera at number plate');
-          const statusEl = document.getElementById('plate-engine-status');
-          if (statusEl) {
-            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>Scanner Ready</span>`;
-          }
-        }).catch(() => {
-          PlateScannerPage.ensureOcrWorker().catch(() => {});
-        });
-      } else {
+
+    const capNowBtn = document.getElementById('plate-capture-now-btn');
+    if (capNowBtn) {
+      capNowBtn.onclick = async () => {
+        capNowBtn.disabled = true;
+        capNowBtn.innerHTML = '<span>⏳</span><span>Reading Plate...</span>';
+        await PlateScannerPage.scanFrame(true);
+        capNowBtn.disabled = false;
+        capNowBtn.innerHTML = '<span>📸</span><span>Scan Plate Now</span>';
+      };
+    }
+
+    if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
+      window.CampusRideONNX.ensureModelsLoaded((msg) => {
+        PlateScannerPage.setLiveReadout(msg);
+      }).then(() => {
+        PlateScannerPage.setLiveReadout('CampusRide AI Ready');
+      }).catch(() => {
+        PlateScannerPage.setLiveReadout('Using Backup CV Scanner');
         PlateScannerPage.ensureOcrWorker().catch(() => {});
-      }
+      });
+    } else {
+      PlateScannerPage.ensureOcrWorker().catch(() => {});
     }
 
     // Mode buttons
