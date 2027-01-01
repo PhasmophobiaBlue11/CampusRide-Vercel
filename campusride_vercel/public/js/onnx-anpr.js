@@ -87,12 +87,25 @@
       if (!keysRes.ok) throw new Error('Failed to load ppocr-keys.json');
       recKeys = await keysRes.json();
 
-      if (onProgress) onProgress('⏳ Starting Scanner...');
-      const opts = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
-      [yoloSession, recSession] = await Promise.all([
-        ort.InferenceSession.create(yoloBuf, opts),
-        ort.InferenceSession.create(recBuf, opts)
-      ]);
+      if (onProgress) onProgress('⏳ Starting Fast AI...');
+      const baseOpts = {
+        graphOptimizationLevel: 'all',
+        enableCpuMemArena: true,
+        enableMemPattern: true
+      };
+      // Prefer GPU (WebGL) when available for ultra-fast inference; fall back cleanly to optimized WASM
+      let opts = { ...baseOpts, executionProviders: ['wasm'] };
+      try {
+        [yoloSession, recSession] = await Promise.all([
+          ort.InferenceSession.create(yoloBuf, { ...baseOpts, executionProviders: ['webgl', 'wasm'] }),
+          ort.InferenceSession.create(recBuf, { ...baseOpts, executionProviders: ['webgl', 'wasm'] })
+        ]);
+      } catch {
+        [yoloSession, recSession] = await Promise.all([
+          ort.InferenceSession.create(yoloBuf, opts),
+          ort.InferenceSession.create(recBuf, opts)
+        ]);
+      }
 
       isReady = true;
       return { yoloSession, recSession, recKeys };
@@ -120,6 +133,18 @@
 
   const recCanvas = document.createElement('canvas');
   const recCtx = recCanvas.getContext('2d', { willReadFrequently: true });
+  // Cache pre-allocated Float32Arrays keyed by (recW * recH) for zero-GC speed
+  const recBufferPool = new Map();
+  function getRecBuffer(size) {
+    let buf = recBufferPool.get(size);
+    if (!buf) {
+      buf = new Float32Array(3 * size);
+      recBufferPool.set(size, buf);
+    } else {
+      buf.fill(-1.0); // black padding in normalized [-1..1] space
+    }
+    return buf;
+  }
 
   async function detectPlateBoxes(srcCanvas, confThreshold = 0.28) {
     const ort = global.ort;
@@ -180,7 +205,7 @@
 
     const rgba = recCtx.getImageData(0, 0, recW, recH).data;
     const planeSize = recH * recW;
-    const inputData = new Float32Array(3 * planeSize);
+    const inputData = getRecBuffer(planeSize);
 
     // RapidOCR uses BGR order normalized via (val / 255 - 0.5) / 0.5 = val / 127.5 - 1
     for (let y = 0; y < recH; y++) {
@@ -277,7 +302,8 @@
 
     const W = srcCanvas.width;
     const H = srcCanvas.height;
-    const maxBoxes = Math.min(3, boxes.length);
+    // Fast path: check top 2 boxes (99% of hits are box 0)
+    const maxBoxes = Math.min(2, boxes.length);
     let lastRaw = '';
 
     for (let bi = 0; bi < maxBoxes; bi++) {

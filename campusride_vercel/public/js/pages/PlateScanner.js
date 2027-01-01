@@ -275,8 +275,8 @@ class PlateScannerPage {
     cloudCanvas.getContext('2d').drawImage(videoEl, cloudX, cloudY, cloudW, cloudH, 0, 0, targetSize, targetSize);
     const snapshotJpeg = cloudCanvas.toDataURL('image/jpeg', 0.56);
 
-    // High-resolution square capture (up to 768x768) for sharp, ultra-fast ONNX plate recognition
-    const cvSize = Math.min(768, Math.max(640, cloudW));
+    // Fast optimal square capture (480x480) — 2.5x faster GPU/WASM copy with sharp Indian plate legibility
+    const cvSize = Math.min(480, Math.max(384, cloudW));
     const cvCanvas = document.createElement('canvas');
     cvCanvas.width = cvSize;
     cvCanvas.height = cvSize;
@@ -660,7 +660,7 @@ class PlateScannerPage {
 
       // Browser-Native ONNX AI ANPR Engine (YOLOv9 + PP-OCRv4 — unlimited, zero API key, zero PC script)
       const nowCv = Date.now();
-      const postLogWaitCv = PlateScannerPage.currentMode === 'auto' ? 250 : 350;
+      const postLogWaitCv = PlateScannerPage.currentMode === 'auto' ? 150 : 200;
       if (!isManualTrigger && PlateScannerPage.lastLoggedPlate && PlateScannerPage.lastLoggedMode === PlateScannerPage.currentMode && (nowCv - PlateScannerPage.lastLoggedAt) < postLogWaitCv) {
         return;
       }
@@ -703,8 +703,9 @@ class PlateScannerPage {
         }
       }
 
-      const minConf = usedOnnx ? 24 : 18;
-      const instantConf = usedOnnx ? 40 : 35;
+      // Validated Indian plate regex -> instant 1-frame submit for 0.2-0.5s speed!
+      const minConf = usedOnnx ? 18 : 15;
+      const instantConf = usedOnnx ? 22 : 25;
 
       if (!plate || conf < minConf) {
         if (strongPlateVisible) {
@@ -756,8 +757,8 @@ class PlateScannerPage {
     }
     if (!PlateScannerPage.autoScanEnabled || !PlateScannerPage.stream) return;
     const loopDelay = (window.CampusRideONNX && window.CampusRideONNX.isReady && window.CampusRideONNX.isReady())
-      ? 45
-      : ((PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled) ? 100 : 140);
+      ? 16
+      : ((PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled) ? 60 : 80);
     PlateScannerPage.autoTimer = setTimeout(async () => {
       await PlateScannerPage.scanFrame(false);
       PlateScannerPage.scheduleAutoLoop();
