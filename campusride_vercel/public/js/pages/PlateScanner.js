@@ -628,7 +628,7 @@ class PlateScannerPage {
           } catch {}
         }
         if (handledLocal) return;
-        // Mobile / Remote fallback -> Render server forwards to PC's Python Scanner tunnel (384x384 matches YOLO native size)
+        // Mobile / Cloud Python Serverless ANPR (/api/anpr-py on Vercel — runs YOLO+PP-OCRv4 in Python on every device!)
         const sample = PlateScannerPage.getMotionSample(video);
         if (!sample) return;
         const elapsed = nowPy - PlateScannerPage.lastCloudCallAt;
@@ -639,6 +639,48 @@ class PlateScannerPage {
         }
         PlateScannerPage.lastCloudSample = sample;
         PlateScannerPage.lastCloudCallAt = nowPy;
+        try {
+          const vPyRes = await fetch('/api/anpr-py', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imageBase64: roi.snapshotJpeg }),
+            signal: AbortSignal.timeout(8000)
+          });
+          if (vPyRes.ok) {
+            const vPyData = await vPyRes.json().catch(() => ({}));
+            if (vPyData && vPyData.ok && vPyData.plate) {
+              PlateScannerPage.cvBlurrySince = 0;
+              const conf = Number(vPyData.confidence || 0);
+              if (isManualTrigger || conf >= 0.85) {
+                PlateScannerPage.candidateVotes = {};
+                await PlateScannerPage.submitPlate(vPyData.plate, { snapshot: roi.snapshotJpeg });
+              } else {
+                const prev = PlateScannerPage.candidateVotes[vPyData.plate];
+                if (!prev || (nowPy - prev.firstAt) > 1800) {
+                  PlateScannerPage.candidateVotes = { [vPyData.plate]: { count: 1, firstAt: nowPy } };
+                } else {
+                  prev.count += 1;
+                  if (prev.count >= 2) {
+                    PlateScannerPage.candidateVotes = {};
+                    await PlateScannerPage.submitPlate(vPyData.plate, { snapshot: roi.snapshotJpeg });
+                  }
+                }
+              }
+              return;
+            } else if (vPyData && vPyData.noPlate) {
+              PlateScannerPage.cvBlurrySince = 0;
+              return;
+            } else if (vPyData && vPyData.blurry) {
+              if (!PlateScannerPage.cvBlurrySince) PlateScannerPage.cvBlurrySince = nowPy;
+              else if ((nowPy - PlateScannerPage.cvBlurrySince) > 1800) {
+                PlateScannerPage.cvBlurrySince = nowPy;
+                PlateScannerPage.triggerBlurryAlarm('Plate detected but blurry — use Manual Entry.');
+              }
+              return;
+            }
+          }
+        } catch {}
+        // Fallback -> Vercel server forwards to PC's Python Scanner tunnel or Gemini
         await PlateScannerPage.submitPlate('', {
           isManual: false,
           imageBase64: roi.snapshotJpeg,
