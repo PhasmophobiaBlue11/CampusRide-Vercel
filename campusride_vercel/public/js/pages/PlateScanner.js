@@ -927,10 +927,8 @@ class PlateScannerPage {
 
     const updateEngineButtons = () => {
       const gBtn = document.getElementById('plate-engine-gemini-btn');
-      const oBtn = document.getElementById('plate-engine-onnx-btn');
-      const isGem = PlateScannerPage.scannerEngine === 'gemini';
-      if (gBtn) gBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${isGem ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
       const pBtn = document.getElementById('plate-engine-python-btn');
+      const oBtn = document.getElementById('plate-engine-onnx-btn');
       const isGem = PlateScannerPage.scannerEngine === 'gemini';
       const isPy = PlateScannerPage.scannerEngine === 'python';
       const isOnnx = PlateScannerPage.scannerEngine === 'onnx';

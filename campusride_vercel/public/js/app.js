@@ -762,10 +762,24 @@
     }
   } catch (err) {
     console.error('[CampusRide Routing Error]:', err);
-    const activeApp = detectAppRole();
-    if (window.LoginPage) {
-      appEl.innerHTML = window.LoginPage.render(activeApp || 'staff');
-      window.LoginPage.attachEvents();
+    const errMsg = (err && err.message) ? String(err.message) : 'Unexpected error opening this page.';
+    if (window.currentUser) {
+      appEl.innerHTML = `
+        <div class="min-h-screen flex items-center justify-center p-6">
+          <div class="cr-card max-w-md w-full p-6 text-center space-y-3">
+            <div class="text-3xl">⚠️</div>
+            <h2 class="font-black text-lg text-slate-900 dark:text-white">Could not open page</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300 font-mono break-words">${errMsg.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+            <button type="button" onclick="window.location.hash='#/';" class="cr-btn cr-btn-primary text-xs px-4 py-2 font-bold cursor-pointer">← Back to Home</button>
+          </div>
+        </div>
+      `;
+    } else {
+      const activeApp = detectAppRole();
+      if (window.LoginPage) {
+        appEl.innerHTML = window.LoginPage.render(activeApp || 'staff');
+        window.LoginPage.attachEvents();
+      }
     }
   }
 }
