@@ -69,14 +69,17 @@ class PlateScannerPage {
           </div>
         </div>
 
-        <!-- Scanner Engine Switcher: Gemini Vision (Fast Cloud) vs CampusRide AI (Local ONNX / Python) -->
+        <!-- Scanner Engine Switcher: Gemini Vision (Fast Cloud) | Python Scanner (PC + Bridge) | CampusRide AI (Local) -->
         <div class="cr-card p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" id="plate-engine-gemini-btn" class="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'gemini' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
-              <span>⚡</span><span>Gemini Vision</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="plate-engine-gemini-btn" class="py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'gemini' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+              <span>⚡</span><span>Gemini</span>
             </button>
-            <button type="button" id="plate-engine-onnx-btn" class="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine !== 'gemini' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
-              <span>🤖</span><span>CampusRide AI</span>
+            <button type="button" id="plate-engine-python-btn" class="py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'python' ? 'bg-amber-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+              <span>🐍</span><span>Python</span>
+            </button>
+            <button type="button" id="plate-engine-onnx-btn" class="py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'onnx' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+              <span>🤖</span><span>Local AI</span>
             </button>
           </div>
         </div>
@@ -887,16 +890,23 @@ class PlateScannerPage {
       const oBtn = document.getElementById('plate-engine-onnx-btn');
       const isGem = PlateScannerPage.scannerEngine === 'gemini';
       if (gBtn) gBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${isGem ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
-      if (oBtn) oBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${!isGem ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+      const pBtn = document.getElementById('plate-engine-python-btn');
+      const isGem = PlateScannerPage.scannerEngine === 'gemini';
+      const isPy = PlateScannerPage.scannerEngine === 'python';
+      const isOnnx = PlateScannerPage.scannerEngine === 'onnx';
+      if (gBtn) gBtn.className = `py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${isGem ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+      if (pBtn) pBtn.className = `py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${isPy ? 'bg-amber-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+      if (oBtn) oBtn.className = `py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${isOnnx ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
       const statusEl = document.getElementById('plate-engine-status');
       if (statusEl && PlateScannerPage.stream) {
         const label = isGem && PlateScannerPage.geminiEnabled
           ? 'HD Cam + Gemini Vision Ready'
-          : (PlateScannerPage.scannerEngine === 'python' ? 'HD Cam + Python AI Ready' : 'HD Cam + CampusRide AI Ready');
+          : (isPy ? 'HD Cam + Python AI Ready' : 'HD Cam + CampusRide AI Ready');
         statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>${label}</span>`;
       }
     };
     const gBtn = document.getElementById('plate-engine-gemini-btn');
+    const pBtn = document.getElementById('plate-engine-python-btn');
     const oBtn = document.getElementById('plate-engine-onnx-btn');
     if (gBtn) {
       gBtn.onclick = () => {
@@ -908,6 +918,16 @@ class PlateScannerPage {
         PlateScannerPage.lastCloudSample = null;
         PlateScannerPage.candidateVotes = {};
         updateEngineButtons();
+        PlateScannerPage.scheduleAutoLoop();
+      };
+    }
+    if (pBtn) {
+      pBtn.onclick = () => {
+        PlateScannerPage.scannerEngine = 'python';
+        PlateScannerPage.lastCloudSample = null;
+        PlateScannerPage.candidateVotes = {};
+        updateEngineButtons();
+        PlateScannerPage.setLiveReadout('🐍 Python Scanner Ready (PC / Bridge)');
         PlateScannerPage.scheduleAutoLoop();
       };
     }
