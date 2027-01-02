@@ -25,6 +25,12 @@ class ApiClient {
     if (h.startsWith('staff.') || h.includes('-staff') || p.includes('/staff')) return 'campusride_staff_token';
     if (h.startsWith('admin.') || h.includes('-admin') || p.includes('/admin')) return 'campusride_admin_token';
 
+    // 3. Preserve active role when navigating to shared routes like #/plate-scanner or #/entry-exit-scanner
+    const savedRole = localStorage.getItem('campusride_app_role');
+    if (savedRole && ['driver', 'parent', 'staff', 'admin'].includes(savedRole)) {
+      return `campusride_${savedRole}_token`;
+    }
+
     // If no role is specified in URL, do NOT load role-specific tokens
     return 'campusride_token';
   }

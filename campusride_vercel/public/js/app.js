@@ -292,12 +292,15 @@
 
     if (activeApp && activeRoleToken && savedAccountJson && !window.LoginPage.isPasswordMode) {
       const isPinUnlocked = sessionStorage.getItem(`campusride_pin_unlocked_${activeApp}`) === 'true';
-      if (!isPinUnlocked) {
+      if (!isPinUnlocked && !window.currentUser) {
         localStorage.setItem('campusride_app_role', activeApp);
         appEl.innerHTML = window.LoginPage.render(activeApp);
         window.LoginPage.attachEvents();
         if (window.i18n) window.i18n.translateDOM();
         return;
+      }
+      if (!isPinUnlocked && window.currentUser) {
+        try { sessionStorage.setItem(`campusride_pin_unlocked_${activeApp}`, 'true'); } catch {}
       }
     } else if (activeApp && !activeRoleToken && savedAccountJson) {
       // Purge orphaned saved account when no token exists so user lands directly on Login page
@@ -494,7 +497,15 @@
         pageHtml = await window.StaffHomePage.render(user);
         attachCallback = () => window.StaffHomePage.attachEvents(user);
       }
-    } else if (path === '/admin') {
+    }
+    // Release any active camera stream before switching routes so QR <-> Plate scanners never fight over the camera
+    if (path !== '/plate-scanner' && window.PlateScannerPage && typeof window.PlateScannerPage.cleanup === 'function') {
+      try { window.PlateScannerPage.cleanup(); } catch {}
+    }
+    if (path !== '/entry-exit-scanner' && window.EntryExitScannerPage && typeof window.EntryExitScannerPage.cleanup === 'function') {
+      try { window.EntryExitScannerPage.cleanup(); } catch {}
+    }
+    if (path === '/admin') {
       if (user.role !== 'admin') {
         window.location.hash = '#/';
         return;
@@ -512,7 +523,7 @@
       if (!window.PlateScannerPage) {
         await new Promise((resolve, reject) => {
           const s = document.createElement('script');
-          s.src = '/js/pages/PlateScanner.js?v=2026-12-25-23';
+          s.src = '/js/pages/PlateScanner.js?v=2027-01-02-8';
           s.onload = resolve;
           s.onerror = () => reject(new Error('Failed to load PlateScanner'));
           document.head.appendChild(s);

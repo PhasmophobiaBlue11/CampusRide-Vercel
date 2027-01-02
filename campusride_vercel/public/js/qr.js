@@ -1663,7 +1663,17 @@ class CampusRideScannerEngine {
 
     try {
       if (!this.stream) {
-        this.stream = await CampusRideQrDecoder.openCameraStream('environment', this.selectedDeviceId);
+        try {
+          this.stream = await CampusRideQrDecoder.openCameraStream('environment', this.selectedDeviceId);
+        } catch (firstErr) {
+          // If another scanner just released the camera, wait briefly and retry once
+          if (firstErr && /NotReadable|Abort|TrackStart/i.test(`${firstErr.name} ${firstErr.message}`)) {
+            await new Promise(r => setTimeout(r, 350));
+            this.stream = await CampusRideQrDecoder.openCameraStream('environment', this.selectedDeviceId);
+          } else {
+            throw firstErr;
+          }
+        }
       }
 
       video.srcObject = this.stream;
