@@ -1801,23 +1801,23 @@ html[data-design="titanium"] {
 }
 
 html[data-design="titanium"].dark {
-  --tm-bg: #0a0b0d;
-  --tm-surface: #121418;
-  --tm-surface-alt: #181b21;
-  --tm-border: #23272f;
-  --tm-border-strong: #313742;
-  --tm-text: #f5f7fa;
-  --tm-text-muted: #94a3b8;
-  --tm-cta: #f5f7fa;
-  --tm-cta-hover: #e2e8f0;
-  --tm-cta-text: #0a0b0d;
-  --tm-mint-bg: rgba(16, 185, 129, 0.14);
+  --tm-bg: #14171d;
+  --tm-surface: #1d222b;
+  --tm-surface-alt: #252c37;
+  --tm-border: #323946;
+  --tm-border-strong: #434d5e;
+  --tm-text: #f3f5f8;
+  --tm-text-muted: #a6b0bf;
+  --tm-cta: #f3f5f8;
+  --tm-cta-hover: #dde2ea;
+  --tm-cta-text: #14171d;
+  --tm-mint-bg: rgba(16, 185, 129, 0.18);
   --tm-mint-text: #6ee7b7;
-  --tm-mint-dot: #10b981;
-  --tm-neutral-bg: #1e222a;
-  --tm-neutral-text: #cbd5e1;
-  --tm-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-  --tm-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --tm-mint-dot: #34d399;
+  --tm-neutral-bg: #2a313e;
+  --tm-neutral-text: #d7dee8;
+  --tm-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --tm-shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.38);
 }
 
 /* Pure matte canvas — hide decorative glow orbs */
@@ -2003,3 +2003,98 @@ html[data-design="titanium"] .cr-hud-frame {
   border: 1px solid var(--tm-border-strong) !important;
   box-shadow: var(--tm-shadow-hover) !important;
 }
+
+/* Concept A — Exact Button Proportions, Hairline Dividers & Compact Mini Tiles */
+.tm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.tm-btn:active {
+  transform: scale(0.985);
+}
+.tm-btn-sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+.tm-btn-primary {
+  background: var(--tm-cta);
+  color: var(--tm-cta-text);
+  border: 1px solid transparent;
+  box-shadow: 0 2px 6px rgba(17, 19, 24, 0.15);
+}
+.tm-btn-primary:hover {
+  background: var(--tm-cta-hover);
+}
+.tm-btn-secondary {
+  background: var(--tm-surface);
+  color: var(--tm-text);
+  border: 1px solid var(--tm-border-strong);
+  box-shadow: var(--tm-shadow);
+}
+.tm-btn-secondary:hover {
+  background: var(--tm-surface-alt);
+  border-color: var(--tm-text);
+}
+.tm-divider-l {
+  border-left: 1px solid var(--tm-border);
+}
+.tm-mini-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px !important;
+}
+.tm-mini-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tm-surface-alt);
+  border: 1px solid var(--tm-border);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--tm-text);
+}
+/* Compact sleek sizing for legacy CTAs across Parent, Driver, Admin */
+html[data-design="titanium"] .cr-cta-emerald,
+html[data-design="titanium"] .cr-cta-amber,
+html[data-design="titanium"] .cr-cta-blue,
+html[data-design="titanium"] .cr-cta-purple {
+  padding: 12px 16px !important;
+  border-radius: 11px !important;
+  font-size: 14px !important;
+}
+html[data-design="titanium"] .cr-cta-emerald .w-12,
+html[data-design="titanium"] .cr-cta-amber .w-12,
+html[data-design="titanium"] .cr-cta-blue .w-12,
+html[data-design="titanium"] .cr-cta-purple .w-12 {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px !important;
+  font-size: 16px !important;
+}
+/* High-contrast readable muted text in Titanium Dark */
+html[data-design="titanium"].dark .text-slate-400,
+html[data-design="titanium"].dark .text-slate-500 {
+  color: #a6b0bf !important;
+}
+html[data-design="titanium"].dark .text-slate-900,
+html[data-design="titanium"].dark .text-slate-950 {
+  color: #f3f5f8 !important;
+}
+

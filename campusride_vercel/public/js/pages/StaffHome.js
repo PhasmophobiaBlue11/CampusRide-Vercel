@@ -69,99 +69,71 @@ class StaffHomePage {
     if (window.CAMPUSRIDE_MOBILE_MODE) {
       return `
         <div class="space-y-3 animate-fade-in-up">
-          <!-- Glass Flagship Gate Live Counter Strip -->
-          <div class="cr-glass-hero p-4" style="position:relative;z-index:1;margin-bottom:4px;">
-            <div class="flex items-center justify-between text-[11px] font-bold pb-2.5 mb-2.5 border-b border-slate-200/70 dark:border-white/10">
-              <span class="flex items-center gap-1.5 text-slate-900 dark:text-white uppercase tracking-wider font-black">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Today at Gate</span>
-              </span>
-              <div class="flex items-center gap-1.5">
-                <span class="cr-pill cr-pill-amber">🚌 ${driverInside}</span>
-                <span class="cr-pill cr-pill-emerald">👔 ${staffInside}</span>
-              </div>
+          <!-- Titanium Minimal Title Row -->
+          <div class="flex items-center justify-between px-0.5 pt-1">
+            <div>
+              <h1 class="text-xl font-black tracking-tight text-slate-900 dark:text-white leading-none">Gate Control</h1>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-1">${driverInside} Vans • ${staffInside} Staff active</div>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="cr-glass-stat cr-glass-stat--emerald p-2.5">
-                <div class="text-[10px] font-extrabold uppercase text-emerald-700 dark:text-emerald-300">Inside</div>
-                <div class="text-2xl font-black text-slate-950 dark:text-white">${currentlyInside}</div>
-              </div>
-              <div class="cr-glass-stat cr-glass-stat--sky p-2.5">
-                <div class="text-[10px] font-extrabold uppercase" style="color:#0369a1;">Entries</div>
-                <div class="text-2xl font-black" style="color:#0284c7;">${stats.entry || 0}</div>
-              </div>
-              <div class="cr-glass-stat cr-glass-stat--purple p-2.5">
-                <div class="text-[10px] font-extrabold uppercase text-purple-700 dark:text-purple-300">Exits</div>
-                <div class="text-2xl font-black text-purple-600 dark:text-purple-300">${stats.exit || 0}</div>
-              </div>
+            <span class="cr-pill cr-pill-emerald inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>IN CAMPUS
+            </span>
+          </div>
+
+          <!-- Unified Hairline Stats Bar (Concept A) -->
+          <div class="cr-card tm-stat-bar grid grid-cols-3 text-center py-3.5 px-1">
+            <div class="px-2">
+              <div class="text-[28px] font-black leading-none tabular-nums text-slate-950 dark:text-white">${currentlyInside}</div>
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">Inside</div>
+            </div>
+            <div class="px-2 tm-divider-l">
+              <div class="text-[28px] font-black leading-none tabular-nums text-slate-950 dark:text-white">${stats.entry || 0}</div>
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">Entries</div>
+            </div>
+            <div class="px-2 tm-divider-l">
+              <div class="text-[28px] font-black leading-none tabular-nums text-slate-950 dark:text-white">${stats.exit || 0}</div>
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">Exits</div>
             </div>
           </div>
 
-          <!-- Primary Gate Guard Action CTA -->
-          <a href="#/entry-exit-scanner" style="position:relative;z-index:2;display:block;margin-top:12px;" class="cr-cta-emerald no-underline rounded-2xl p-4 active:scale-[0.98] transition">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">📷</div>
-                <div>
-                  <div class="font-black text-base leading-tight text-white">Scan Gate QR Pass</div>
-                  <div class="text-[11px] text-white/90 mt-0.5">Record Van & Staff Entry / Exit</div>
-                </div>
-              </div>
-              <span class="text-xl font-black text-white">→</span>
-            </div>
-          </a>
+          <!-- Sleek Stacked Titanium Action Buttons (Concept A proportions) -->
+          <div class="space-y-2">
+            <a href="#/entry-exit-scanner" class="tm-btn tm-btn-primary w-full no-underline">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
+              <span>Scan Gate QR</span>
+            </a>
+            <a href="#/plate-scanner" class="tm-btn tm-btn-secondary w-full no-underline">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h2M11 12h2M16 12h2"/></svg>
+              <span>Plate Scanner</span>
+            </a>
+            <a href="#/live-map" class="tm-btn tm-btn-secondary w-full no-underline">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+              <span>Live Fleet Map</span>
+            </a>
+          </div>
 
-          <!-- Number Plate Scanner CTA (All Vehicles: Registered & Visitors) -->
-          <a href="#/plate-scanner" class="cr-cta-amber block no-underline rounded-2xl p-4 active:scale-[0.98] transition">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">🚘</div>
-                <div>
-                  <div class="font-black text-base leading-tight text-white">Number Plate Scanner</div>
-                  <div class="text-[11px] text-white/90 mt-0.5">Scan Vans, Autos, Parent Cars & Visitors</div>
-                </div>
-              </div>
-              <span class="text-xl font-black text-white">→</span>
-            </div>
-          </a>
-
-          <!-- Primary Live Map CTA (Prominent on Mobile Top — high-contrast gradient) -->
-          <a href="#/live-map" class="cr-cta-blue active:scale-[0.98] transition" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:16px;text-decoration:none;">
-            <div class="flex items-center gap-3 min-w-0">
-              <div style="width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,0.20);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🗺️</div>
+          <!-- Compact 2x2 Secondary Tools (All Features Preserved) -->
+          <div class="grid grid-cols-2 gap-2">
+            <a href="#/info-scanner" class="cr-card tm-mini-tile no-underline text-inherit">
+              <span class="tm-mini-icon">i</span>
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span style="font-weight:900;font-size:15px;line-height:1.2;color:#ffffff;">Live Fleet Map</span>
-                  <span style="padding:2px 8px;border-radius:999px;background:#34d399;color:#052e16;font-size:9px;font-weight:900;">LIVE GPS</span>
-                </div>
-                <div style="font-size:11px;color:rgba(255,255,255,0.90);margin-top:2px;" class="truncate">Watch every driver moving live on map</div>
-              </div>
-            </div>
-            <span style="font-size:20px;font-weight:900;color:#ffffff;flex-shrink:0;">→</span>
-          </a>
-
-          <!-- Compact 2x2 Quick Tool Grid -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <a href="#/info-scanner" class="cr-card p-3.5 no-underline text-inherit flex items-center gap-2.5 active:scale-[0.98] transition">
-              <div class="cr-icon-badge cr-icon-indigo w-10 h-10 text-lg">ℹ️</div>
-              <div class="min-w-0">
-                <div class="font-black text-xs text-slate-900 dark:text-white truncate">Info Scanner</div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Check van status</div>
+                <div class="font-bold text-xs text-slate-900 dark:text-white truncate">Info Scanner</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Check status</div>
               </div>
             </a>
 
-            <a href="#/directories" class="cr-card p-3.5 no-underline text-inherit flex items-center gap-2.5 active:scale-[0.98] transition">
-              <div class="cr-icon-badge cr-icon-purple w-10 h-10 text-lg">👥</div>
+            <a href="#/directories" class="cr-card tm-mini-tile no-underline text-inherit">
+              <span class="tm-mini-icon">👥</span>
               <div class="min-w-0">
-                <div class="font-black text-xs text-slate-900 dark:text-white truncate">Directory</div>
+                <div class="font-bold text-xs text-slate-900 dark:text-white truncate">Directory</div>
                 <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${parentCount}P • ${driverCount}D • ${staffCount}S</div>
               </div>
             </a>
 
-            <a href="#/working-staff" class="cr-card p-3.5 no-underline text-inherit flex items-center gap-2.5 active:scale-[0.98] transition">
-              <div class="cr-icon-badge cr-icon-emerald w-10 h-10 text-lg">👔</div>
+            <a href="#/working-staff" class="cr-card tm-mini-tile no-underline text-inherit">
+              <span class="tm-mini-icon">👔</span>
               <div class="min-w-0">
-                <div class="font-black text-xs text-slate-900 dark:text-white truncate">Working Staff</div>
+                <div class="font-bold text-xs text-slate-900 dark:text-white truncate">Working Staff</div>
                 <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Gate operators</div>
               </div>
             </a>
@@ -212,102 +184,82 @@ class StaffHomePage {
               <span class="cr-pill cr-pill-emerald">👔 ${staffInside} Staff inside</span>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-3 sm:gap-4 text-center relative">
-            <div class="cr-glass-stat cr-glass-stat--emerald p-3 sm:p-4">
-              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">🟢 In Campus</div>
-              <div class="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mt-1">${currentlyInside}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-300 hidden sm:block mt-0.5 font-semibold">active on campus</div>
+          <!-- Unified Hairline Stats Bar (Concept A Desktop) -->
+          <div class="grid grid-cols-3 text-center py-2">
+            <div class="px-4">
+              <div class="text-4xl font-black tabular-nums text-slate-950 dark:text-white leading-none">${currentlyInside}</div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5">Inside</div>
             </div>
-            <div class="cr-glass-stat cr-glass-stat--sky p-3 sm:p-4">
-              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider" style="color:#0284c7;">🔵 Entries</div>
-              <div class="text-3xl sm:text-4xl font-black mt-1" style="color:#0284c7;">${stats.entry || 0}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-300 hidden sm:block mt-0.5 font-semibold">gate arrivals</div>
+            <div class="px-4 tm-divider-l">
+              <div class="text-4xl font-black tabular-nums text-slate-950 dark:text-white leading-none">${stats.entry || 0}</div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5">Entries</div>
             </div>
-            <div class="cr-glass-stat cr-glass-stat--purple p-3 sm:p-4">
-              <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-300">🟣 Exits</div>
-              <div class="text-3xl sm:text-4xl font-black text-purple-600 dark:text-purple-300 mt-1">${stats.exit || 0}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-300 hidden sm:block mt-0.5 font-semibold">gate departures</div>
+            <div class="px-4 tm-divider-l">
+              <div class="text-4xl font-black tabular-nums text-slate-950 dark:text-white leading-none">${stats.exit || 0}</div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5">Exits</div>
             </div>
           </div>
         </div>
 
-        <!-- 3-WAY DIRECTORY CARD: Parents, Drivers, and Staff -->
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">Campus Directory</h2>
-            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Registry directory view</span>
-          </div>
-
-          <a href="#/directories" class="cr-card p-5 sm:p-6 no-underline text-inherit transition group flex items-center justify-between">
-            <div class="flex items-center gap-4 sm:gap-5">
-              <div class="cr-icon-badge cr-icon-emerald w-16 h-16 text-3xl">
-                👥
-              </div>
-              <div>
-                <h3 class="font-black text-lg text-slate-900 dark:text-white">Campus Directory</h3>
-                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 font-medium">
-                  Browse registered Parents, transport Drivers, and personally added Staff passes.
-                </p>
-                <div class="flex flex-wrap items-center gap-2 mt-2.5">
-                  <span class="cr-pill cr-pill-blue">👨‍👩‍👧 Parents (${parentCount})</span>
-                  <span class="cr-pill cr-pill-amber">🚌 Drivers (${driverCount})</span>
-                  <span class="cr-pill cr-pill-emerald">👔 Staff (${staffCount})</span>
-                </div>
-              </div>
-            </div>
-            <div class="cr-cta-emerald px-4 py-2.5 rounded-xl font-black text-sm group-hover:translate-x-1 transition ml-2 shrink-0">
-              Open →
-            </div>
+        <!-- Primary 3-Button Action Strip (Concept A Exact Proportions) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <a href="#/entry-exit-scanner" class="tm-btn tm-btn-primary no-underline">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
+            <span>Scan Gate QR</span>
+          </a>
+          <a href="#/plate-scanner" class="tm-btn tm-btn-secondary no-underline">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h2M11 12h2M16 12h2"/></svg>
+            <span>Plate Scanner</span>
+          </a>
+          <a href="#/live-map" class="tm-btn tm-btn-secondary no-underline">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+            <span>Live Fleet Map</span>
           </a>
         </div>
 
-        <!-- Quick Access Feature Grid (Pure CSS Gradient Icons — 100% Reliable) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <a href="#/entry-exit-scanner" class="cr-card p-5 sm:p-6 no-underline text-inherit group transition flex flex-col justify-between">
-            <div>
-              <div class="cr-icon-badge cr-icon-emerald w-14 h-14 text-2xl mb-4">
-                📷
-              </div>
-              <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white mb-1.5">Pass Scanner</h3>
-              <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">Scan driver and staff pass QRs with auto-alternation check.</p>
+        <!-- Compact Campus Directory Row (All Features Preserved) -->
+        <a href="#/directories" class="cr-card px-5 py-4 no-underline text-inherit transition flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="tm-mini-icon shrink-0">👥</span>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-slate-900 dark:text-white">Campus Directory</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">Parents (${parentCount}) • Drivers (${driverCount}) • Staff (${staffCount})</div>
             </div>
-            <div class="mt-4 text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Launch Scanner →</div>
+          </div>
+          <span class="tm-btn tm-btn-secondary tm-btn-sm shrink-0">Open →</span>
+        </a>
+
+        <!-- Compact Feature Tool Grid (All Features Preserved) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <a href="#/entry-exit-scanner" class="cr-card p-4 no-underline text-inherit transition flex items-center gap-3">
+            <span class="tm-mini-icon shrink-0">📷</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-slate-900 dark:text-white truncate">Pass Scanner</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">QR entry & exit</div>
+            </div>
           </a>
 
-          <a href="#/plate-scanner" class="cr-card p-5 sm:p-6 no-underline text-inherit group transition flex flex-col justify-between">
-            <div>
-              <div class="cr-icon-badge cr-icon-amber w-14 h-14 text-2xl mb-4">
-                🚘
-              </div>
-              <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white mb-1.5">Number Plate Scanner</h3>
-              <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">Scan registered vans, autos, parent cars & visitor plates.</p>
+          <a href="#/plate-scanner" class="cr-card p-4 no-underline text-inherit transition flex items-center gap-3">
+            <span class="tm-mini-icon shrink-0">🚘</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-slate-900 dark:text-white truncate">Plate Scanner</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Vans & visitors</div>
             </div>
-            <div class="mt-4 text-xs font-extrabold text-amber-600 dark:text-amber-400">Open Scanner →</div>
           </a>
 
-          <a href="#/info-scanner" class="cr-card p-5 sm:p-6 no-underline text-inherit group transition flex flex-col justify-between">
-            <div>
-              <div class="cr-icon-badge cr-icon-indigo w-14 h-14 text-2xl mb-4">
-                ℹ️
-              </div>
-              <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white mb-1.5">Info QR Scanner</h3>
-              <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">Scan driver info QR to verify if van arrived, left, or not yet entered.</p>
+          <a href="#/info-scanner" class="cr-card p-4 no-underline text-inherit transition flex items-center gap-3">
+            <span class="tm-mini-icon shrink-0">i</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-slate-900 dark:text-white truncate">Info QR Scanner</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Check van status</div>
             </div>
-            <div class="mt-4 text-xs font-extrabold text-indigo-600 dark:text-indigo-400">Check Status →</div>
           </a>
 
-          <a href="#/live-map" class="cr-card p-5 sm:p-6 no-underline text-inherit group transition flex flex-col justify-between">
-            <div>
-              <div class="cr-icon-badge cr-icon-teal w-14 h-14 text-2xl mb-4">
-                🗺️
-              </div>
-              <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white">Live Fleet Map</h3>
-                <span class="cr-pill cr-pill-emerald" style="font-size:9px;padding:2px 7px;">LIVE GPS</span>
-              </div>
-              <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">View real-time GPS location of every driver & transit van.</p>
-            </div>
-            <div class="mt-4 text-xs font-extrabold" style="color:#0d9488;">Open Map →</div>
+          <a href="#/live-map" class="cr-card p-4 no-underline text-inherit transition flex items-center gap-3">
+            <span class="tm-mini-icon shrink-0">🗺️</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-slate-900 dark:text-white truncate">Live Fleet Map</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Live GPS tracking</div>
           </a>
 
           <a href="#/van-register" class="cr-card p-5 sm:p-6 no-underline text-inherit group transition flex flex-col justify-between">
