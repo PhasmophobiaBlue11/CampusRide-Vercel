@@ -4377,7 +4377,7 @@ async function handleRequest(req, res) {
                 body: JSON.stringify({
                   contents: [{
                     parts: [
-                      { text: 'Indian vehicle plate text only (e.g. MH12AB1234). Reply BLURRY if unreadable, NONE if no plate:' },
+                      { text: 'Read the exact Indian vehicle license plate clearly visible in this image. If even one character is unclear or blurry, reply BLURRY. If no plate is visible, reply NONE. Reply ONLY with the uppercase alphanumeric plate (e.g. MH12AB1234).' },
                       { inline_data: { mime_type: 'image/jpeg', data: base64Clean } }
                     ]
                   }],
@@ -4620,9 +4620,49 @@ async function handleRequest(req, res) {
         }
 
         // UNREGISTERED / VISITOR VEHICLE (Auto, Parent Car, Delivery, Guest)
+        // Fuzzy-skeleton anti-duplicate guard (catches 1-2 char misreads of the SAME vehicle within 4.5s!)
+        if (!isManual) {
+          const isNearPlate = (a, b) => {
+            const sa = fuzzySkeleton(a), sb = fuzzySkeleton(b);
+            if (!sa || !sb) return false;
+            if (sa === sb) return true;
+            if (Math.abs(sa.length - sb.length) > 1) return false;
+            if (sa.length === sb.length) {
+              let diffs = 0;
+              for (let i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) diffs++;
+              return diffs <= 2;
+            }
+            const [s1, s2] = sa.length < sb.length ? [sa, sb] : [sb, sa];
+            let i = 0, j = 0, sk = 0;
+            while (i < s1.length && j < s2.length) {
+              if (s1[i] === s2[j]) { i++; j++; }
+              else { sk++; j++; if (sk > 1) return false; }
+            }
+            return true;
+          };
+          const cutoffIso = new Date(new Date(now).getTime() - 4500).toISOString();
+          const recentLogs = await db.prepare(`
+            SELECT driver_label, event_type, timestamp, qr_identifier FROM van_logs
+            WHERE timestamp >= ? AND (event_type = 'entry' OR event_type = 'exit')
+            ORDER BY timestamp DESC LIMIT 12
+          `).all(cutoffIso);
+          for (const rl of (recentLogs || [])) {
+            const rlPlate = normalizePlate(String(rl.qr_identifier || '').replace(/^PLATE:/i, '') || rl.driver_label || '');
+            if (rlPlate && isNearPlate(rlPlate, resolvedPlateText)) {
+              return sendJson(res, 200, {
+                success: true,
+                duplicateIgnored: true,
+                registered: false,
+                plate: rlPlate,
+                event_type: rl.event_type,
+                timestamp: rl.timestamp
+              });
+            }
+          }
+        }
         const visitorId = `visitor_${resolvedPlateText}`;
         const lastLog = await db.prepare(`
-          SELECT event_type FROM van_logs
+          SELECT event_type, timestamp FROM van_logs
           WHERE driver_id = ? AND (event_type = 'entry' OR event_type = 'exit')
           ORDER BY timestamp DESC LIMIT 1
         `).get(visitorId);

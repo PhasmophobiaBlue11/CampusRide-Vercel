@@ -270,7 +270,7 @@ class PlateScannerPage {
     const cloudH = Math.max(160, Math.round(visibleSide / z));
     const cloudX = Math.round((vw - cloudW) / 2);
     const cloudY = Math.round((vh - cloudH) / 2);
-    const targetSize = 320;
+    const targetSize = 416;
     if (!PlateScannerPage._capCanvas) {
       PlateScannerPage._capCanvas = document.createElement('canvas');
       PlateScannerPage._capCanvas.width = targetSize;
@@ -278,7 +278,7 @@ class PlateScannerPage {
       PlateScannerPage._capCtx = PlateScannerPage._capCanvas.getContext('2d', { alpha: false });
     }
     PlateScannerPage._capCtx.drawImage(videoEl, cloudX, cloudY, cloudW, cloudH, 0, 0, targetSize, targetSize);
-    const snapshotJpeg = PlateScannerPage._capCanvas.toDataURL('image/jpeg', 0.50);
+    const snapshotJpeg = PlateScannerPage._capCanvas.toDataURL('image/jpeg', 0.70);
     return { ocrCanvas: PlateScannerPage._capCanvas, fullCanvas: PlateScannerPage._capCanvas, snapshotJpeg };
   }
 
@@ -521,7 +521,7 @@ class PlateScannerPage {
         });
         if (!res.ok) throw new Error('py_http');
         const data = await res.json().catch(() => null);
-        if (data && data.ok && data.plate && Number(data.confidence || 0) >= 0.72) {
+        if (data && data.ok && data.plate && Number(data.confidence || 0) >= 0.88) {
           return { type: 'plate', plate: data.plate };
         }
         if (data && data.blurry) return { type: 'blurry' };
@@ -568,8 +568,23 @@ class PlateScannerPage {
         const data = winner.res;
         const recPlate = String(data.plate || '').toUpperCase();
         const nowDone = Date.now();
+        const sk = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/0/g,'O').replace(/1/g,'I').replace(/8/g,'B').replace(/5/g,'S').replace(/2/g,'Z').replace(/6/g,'G');
+        const isFuzzyDup = (p) => {
+          const map = PlateScannerPage._recentPlateMap || {};
+          const sp = sk(p);
+          for (const [k, ts] of Object.entries(map)) {
+            if ((nowDone - ts) >= 4500) continue;
+            const skk = sk(k);
+            if (sp === skk) return true;
+            if (sp.length === skk.length && sp.length >= 8) {
+              let d = 0; for (let i = 0; i < sp.length; i++) if (sp[i] !== skk[i]) d++;
+              if (d <= 2) return true;
+            }
+          }
+          return false;
+        };
         if (!PlateScannerPage._recentPlateMap) PlateScannerPage._recentPlateMap = {};
-        if (data.duplicateIgnored || (recPlate && PlateScannerPage._recentPlateMap[recPlate] && (nowDone - PlateScannerPage._recentPlateMap[recPlate]) < 3200)) {
+        if (data.duplicateIgnored || (recPlate && isFuzzyDup(recPlate))) {
           return;
         }
         if (recPlate) PlateScannerPage._recentPlateMap[recPlate] = nowDone;
@@ -601,10 +616,20 @@ class PlateScannerPage {
       if (winner && winner.type === 'plate' && winner.plate) {
         const cleanP = String(winner.plate).toUpperCase();
         const nowDone = Date.now();
+        const sk2 = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/0/g,'O').replace(/1/g,'I').replace(/8/g,'B').replace(/5/g,'S').replace(/2/g,'Z').replace(/6/g,'G');
         if (!PlateScannerPage._recentPlateMap) PlateScannerPage._recentPlateMap = {};
-        if (PlateScannerPage._recentPlateMap[cleanP] && (nowDone - PlateScannerPage._recentPlateMap[cleanP]) < 3200) {
-          return;
+        const sp2 = sk2(cleanP);
+        let fuzzyHit = false;
+        for (const [k, ts] of Object.entries(PlateScannerPage._recentPlateMap)) {
+          if ((nowDone - ts) >= 4500) continue;
+          const skk = sk2(k);
+          if (sp2 === skk) { fuzzyHit = true; break; }
+          if (sp2.length === skk.length && sp2.length >= 8) {
+            let d = 0; for (let i = 0; i < sp2.length; i++) if (sp2[i] !== skk[i]) d++;
+            if (d <= 2) { fuzzyHit = true; break; }
+          }
         }
+        if (fuzzyHit) return;
         PlateScannerPage._recentPlateMap[cleanP] = nowDone;
         PlateScannerPage.cvBlurrySince = 0;
         PlateScannerPage.candidateVotes = {};
