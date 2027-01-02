@@ -4501,6 +4501,20 @@ async function handleRequest(req, res) {
           `).get(driver.id, driver.label);
 
           const lastState = lastLog ? lastLog.event_type : 'exit';
+          // Hard 3-second anti-double-scan guard for automatic camera reads (stops parallel Python+Gemini double-logging!)
+          if (!isManual && lastLog && lastLog.timestamp) {
+            const ageMs = new Date(now).getTime() - new Date(lastLog.timestamp).getTime();
+            if (ageMs >= 0 && ageMs < 3000) {
+              return sendJson(res, 200, {
+                success: true,
+                duplicateIgnored: true,
+                registered: true,
+                plate: resolvedPlateText,
+                event_type: lastLog.event_type,
+                timestamp: lastLog.timestamp
+              });
+            }
+          }
           const resolvedType = reqType === 'auto' ? (lastState === 'entry' ? 'exit' : 'entry') : reqType;
 
           if (reqType === 'entry' && lastState === 'entry') {
@@ -4613,6 +4627,20 @@ async function handleRequest(req, res) {
           ORDER BY timestamp DESC LIMIT 1
         `).get(visitorId);
         const lastState = lastLog ? lastLog.event_type : 'exit';
+        // Hard 3-second anti-double-scan guard for automatic camera reads (stops parallel Python+Gemini double-logging!)
+        if (!isManual && lastLog && lastLog.timestamp) {
+          const ageMs = new Date(now).getTime() - new Date(lastLog.timestamp).getTime();
+          if (ageMs >= 0 && ageMs < 3000) {
+            return sendJson(res, 200, {
+              success: true,
+              duplicateIgnored: true,
+              registered: false,
+              plate: resolvedPlateText,
+              event_type: lastLog.event_type,
+              timestamp: lastLog.timestamp
+            });
+          }
+        }
         const resolvedType = reqType === 'auto' ? (lastState === 'entry' ? 'exit' : 'entry') : reqType;
 
         if (reqType === 'entry' && lastState === 'entry') {

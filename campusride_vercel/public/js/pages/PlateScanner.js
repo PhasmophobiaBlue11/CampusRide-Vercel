@@ -270,7 +270,7 @@ class PlateScannerPage {
     const cloudH = Math.max(160, Math.round(visibleSide / z));
     const cloudX = Math.round((vw - cloudW) / 2);
     const cloudY = Math.round((vh - cloudH) / 2);
-    const targetSize = 384;
+    const targetSize = 320;
     if (!PlateScannerPage._capCanvas) {
       PlateScannerPage._capCanvas = document.createElement('canvas');
       PlateScannerPage._capCanvas.width = targetSize;
@@ -278,7 +278,7 @@ class PlateScannerPage {
       PlateScannerPage._capCtx = PlateScannerPage._capCanvas.getContext('2d', { alpha: false });
     }
     PlateScannerPage._capCtx.drawImage(videoEl, cloudX, cloudY, cloudW, cloudH, 0, 0, targetSize, targetSize);
-    const snapshotJpeg = PlateScannerPage._capCanvas.toDataURL('image/jpeg', 0.58);
+    const snapshotJpeg = PlateScannerPage._capCanvas.toDataURL('image/jpeg', 0.50);
     return { ocrCanvas: PlateScannerPage._capCanvas, fullCanvas: PlateScannerPage._capCanvas, snapshotJpeg };
   }
 
@@ -507,6 +507,7 @@ class PlateScannerPage {
       }
 
       const isLocalPc = !Boolean(window.CAMPUSRIDE_MOBILE_MODE || window.CampusRideAndroid || /android|iphone|ipad/i.test(navigator.userAgent || ''));
+      const raceCtrl = new AbortController();
       const racers = [];
 
       // Racer 1: Python YOLO+PP-OCRv4 (local Gate PC 127.0.0.1:5055 if online, else Vercel /api/anpr-py)
@@ -516,7 +517,7 @@ class PlateScannerPage {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ imageBase64: roi.snapshotJpeg }),
-          signal: AbortSignal.timeout(pyUrl.startsWith('http') ? 1000 : 4000)
+          signal: raceCtrl.signal
         });
         if (!res.ok) throw new Error('py_http');
         const data = await res.json().catch(() => null);
@@ -527,11 +528,12 @@ class PlateScannerPage {
         throw new Error('py_no_plate');
       })());
 
-      // Racer 2: Gemini 3.5 Flash-Lite (fires in parallel — first valid plate wins!)
+      // Racer 2: Gemini 3.5 Flash-Lite (fires in parallel — first valid plate wins, loser aborted immediately!)
       if (PlateScannerPage.geminiEnabled) {
         racers.push((async () => {
           const res = await window.api.request('/api/scanner/plate-scan', {
             method: 'POST',
+            signal: raceCtrl.signal,
             body: JSON.stringify({
               imageBase64: roi.snapshotJpeg,
               snapshot: roi.snapshotJpeg,
@@ -540,7 +542,10 @@ class PlateScannerPage {
               engine: 'gemini'
             })
           });
-          if (res && res.ok) {
+          if (res && res.duplicateIgnored) {
+            throw new Error('dup_ignored');
+          }
+          if (res && (res.ok || res.success)) {
             return { type: 'logged', res };
           }
           throw new Error('gem_no_plate');
@@ -548,21 +553,30 @@ class PlateScannerPage {
       }
 
       let winner = null;
+      const raceTimer = setTimeout(() => { try { raceCtrl.abort(); } catch {} }, 3500);
       try {
         winner = await Promise.any(racers);
       } catch {
-        // Neither engine saw a clear plate in this frame
+        clearTimeout(raceTimer);
         PlateScannerPage.cvBlurrySince = 0;
         return;
       }
+      clearTimeout(raceTimer);
+      try { raceCtrl.abort(); } catch {}
 
       if (winner && winner.type === 'logged' && winner.res) {
         const data = winner.res;
+        const recPlate = String(data.plate || '').toUpperCase();
+        const nowDone = Date.now();
+        if (!PlateScannerPage._recentPlateMap) PlateScannerPage._recentPlateMap = {};
+        if (data.duplicateIgnored || (recPlate && PlateScannerPage._recentPlateMap[recPlate] && (nowDone - PlateScannerPage._recentPlateMap[recPlate]) < 3200)) {
+          return;
+        }
+        if (recPlate) PlateScannerPage._recentPlateMap[recPlate] = nowDone;
         PlateScannerPage.cvBlurrySince = 0;
         PlateScannerPage.candidateVotes = {};
-        const recPlate = (data.plate || '').toUpperCase();
         PlateScannerPage.lastLoggedPlate = recPlate;
-        PlateScannerPage.lastLoggedAt = Date.now();
+        PlateScannerPage.lastLoggedAt = nowDone;
         PlateScannerPage.lastLoggedMode = PlateScannerPage.currentMode;
         const isEntry = data.event_type === 'entry';
         if (window.sounds) {
@@ -585,9 +599,16 @@ class PlateScannerPage {
       }
 
       if (winner && winner.type === 'plate' && winner.plate) {
+        const cleanP = String(winner.plate).toUpperCase();
+        const nowDone = Date.now();
+        if (!PlateScannerPage._recentPlateMap) PlateScannerPage._recentPlateMap = {};
+        if (PlateScannerPage._recentPlateMap[cleanP] && (nowDone - PlateScannerPage._recentPlateMap[cleanP]) < 3200) {
+          return;
+        }
+        PlateScannerPage._recentPlateMap[cleanP] = nowDone;
         PlateScannerPage.cvBlurrySince = 0;
         PlateScannerPage.candidateVotes = {};
-        await PlateScannerPage.submitPlate(winner.plate, { snapshot: roi.snapshotJpeg });
+        await PlateScannerPage.submitPlate(cleanP, { snapshot: roi.snapshotJpeg });
         return;
       }
 
@@ -682,16 +703,21 @@ class PlateScannerPage {
 
   static async attachEvents() {
     PlateScannerPage.cleanup();
+    PlateScannerPage._recentPlateMap = {};
+    // Optimistically restore Gemini flag so the VERY FIRST frame races immediately without waiting for anpr-status!
     try {
-      const st = await window.api.request('/api/scanner/anpr-status').catch(() => ({ cloudEnabled: false, geminiEnabled: false, provider: 'local' }));
+      PlateScannerPage.geminiEnabled = localStorage.getItem('cr_gemini_enabled') !== '0';
+    } catch {
+      PlateScannerPage.geminiEnabled = true;
+    }
+
+    // Fire anpr-status & Python pre-warm in parallel (do NOT block camera startup!)
+    window.api.request('/api/scanner/anpr-status').then((st) => {
       PlateScannerPage.cloudEnabled = Boolean(st && st.cloudEnabled);
       PlateScannerPage.geminiEnabled = Boolean(st && st.geminiEnabled);
       PlateScannerPage.cloudProvider = (st && st.provider) || 'local';
-      const cvBtn = document.getElementById('plate-engine-cv-btn');
-      if (cvBtn) {
-        cvBtn.innerHTML = '<span>⚡</span><span>CampusRide AI</span>';
-      }
-    } catch {}
+      try { localStorage.setItem('cr_gemini_enabled', PlateScannerPage.geminiEnabled ? '1' : '0'); } catch {}
+    }).catch(() => {});
 
     // Unlock WebAudio on any tap/click so alarm sound always rings reliably on mobile & PC
     const unlockAudio = () => {
