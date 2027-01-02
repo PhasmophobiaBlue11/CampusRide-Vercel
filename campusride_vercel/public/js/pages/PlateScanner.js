@@ -12,7 +12,7 @@ class PlateScannerPage {
   static cloudEnabled = false;
   static geminiEnabled = false;
   static cloudProvider = 'local';
-  static scannerEngine = 'gemini'; // Default to Gemini Vision (fast cloud reader on Vercel) with automatic ONNX/Python fallback
+  static scannerEngine = 'hybrid'; // Unified free Hybrid AI: Python YOLO+PP-OCRv4 speed + Gemini Vision accuracy
   static cvBlurrySince = 0;
   static zoomLevel = 1.0;
   static torchOn = false;
@@ -69,19 +69,13 @@ class PlateScannerPage {
           </div>
         </div>
 
-        <!-- Scanner Engine Switcher: Gemini Vision (Fast Cloud) | Python Scanner (PC + Bridge) | CampusRide AI (Local) -->
-        <div class="cr-card p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" id="plate-engine-gemini-btn" class="py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'gemini' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
-              <span>⚡</span><span>Gemini</span>
-            </button>
-            <button type="button" id="plate-engine-python-btn" class="py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'python' ? 'bg-amber-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
-              <span>🐍</span><span>Python</span>
-            </button>
-            <button type="button" id="plate-engine-onnx-btn" class="py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'onnx' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
-              <span>🤖</span><span>Local AI</span>
-            </button>
+        <!-- Unified Hybrid AI Badge (Python Speed + Gemini Vision Accuracy — 100% Free) -->
+        <div class="cr-card px-3 py-2 bg-gradient-to-r from-emerald-500/10 via-amber-500/10 to-blue-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 font-black text-slate-800 dark:text-white">
+            <span>⚡</span><span>Hybrid AI Active</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Python + Gemini</span>
           </div>
+          <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Free • Auto-Scan</span>
         </div>
 
         <!-- High-Res Camera Card -->
@@ -518,20 +512,11 @@ class PlateScannerPage {
           if (typeof window.sounds.init === 'function') window.sounds.init();
           window.sounds.playError();
         }
-        if (/Gemini\s+(Vision|Auth)\s+Error\s*\(40[13]\)/i.test(String(err.message || '')) && PlateScannerPage.scannerEngine === 'gemini') {
-          PlateScannerPage.scannerEngine = 'onnx';
+        if (/Gemini\s+(Vision|Auth)\s+Error\s*\(40[13]\)/i.test(String(err.message || ''))) {
           PlateScannerPage.geminiEnabled = false;
-          const gBtn = document.getElementById('plate-engine-gemini-btn');
-          const oBtn = document.getElementById('plate-engine-onnx-btn');
-          if (gBtn) gBtn.className = 'py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
-          if (oBtn) oBtn.className = 'py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none bg-indigo-600 text-white shadow-md';
           const statusEl = document.getElementById('plate-engine-status');
-          if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + CampusRide AI Ready</span>`;
-          if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
-            window.CampusRideONNX.ensureModelsLoaded().catch(() => {});
-          }
-          PlateScannerPage.showFeedback('error', { title: 'Gemini Key Error (401/403)', detail: `${err.message} Switched to CampusRide AI so scanning continues.` });
-          window.showToast('Gemini key rejected (401/403) — switched to CampusRide AI.', 'error');
+          if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + Python AI Ready</span>`;
+          window.showToast('Gemini key rejected (401/403) — continuing with Python AI only.', 'info');
           return null;
         }
         PlateScannerPage.showFeedback('error', { title: 'Scan Notice', detail: err.message });
@@ -579,241 +564,96 @@ class PlateScannerPage {
       const roi = PlateScannerPage.capturePlateRoi(video);
       if (!roi) return;
 
-      if (PlateScannerPage.scannerEngine === 'python') {
-        const nowPy = Date.now();
-        const postLogWaitPy = PlateScannerPage.currentMode === 'auto' ? 180 : 250;
-        if (!isManualTrigger && PlateScannerPage.lastLoggedPlate && PlateScannerPage.lastLoggedMode === PlateScannerPage.currentMode && (nowPy - PlateScannerPage.lastLoggedAt) < postLogWaitPy) {
-          return;
-        }
-        // Try local PC port 5055 first; if not on PC (e.g. mobile phone), seamlessly relay through Render Python Bridge!
-        let handledLocal = false;
-        const isLocalPc = !Boolean(window.CAMPUSRIDE_MOBILE_MODE || window.CampusRideAndroid || /android|iphone|ipad/i.test(navigator.userAgent || ''));
-        if (isLocalPc) {
-          try {
-            const pyRes = await fetch('http://127.0.0.1:5055/scan', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ imageBase64: roi.snapshotJpeg }),
-              signal: AbortSignal.timeout(1500)
-            });
-            const pyData = await pyRes.json().catch(() => ({}));
-            handledLocal = true;
-            if (pyData && pyData.ok && pyData.plate) {
-              PlateScannerPage.cvBlurrySince = 0;
-              const conf = Number(pyData.confidence || 0);
-              if (isManualTrigger || conf >= 0.92) {
-                PlateScannerPage.candidateVotes = {};
-                await PlateScannerPage.submitPlate(pyData.plate, { snapshot: roi.snapshotJpeg });
-              } else {
-                const prev = PlateScannerPage.candidateVotes[pyData.plate];
-                if (!prev || (nowPy - prev.firstAt) > 1500) {
-                  PlateScannerPage.candidateVotes[pyData.plate] = { count: 1, firstAt: nowPy };
-                } else {
-                  prev.count += 1;
-                  if (prev.count >= 2) {
-                    PlateScannerPage.candidateVotes = {};
-                    await PlateScannerPage.submitPlate(pyData.plate, { snapshot: roi.snapshotJpeg });
-                  }
-                }
-              }
-            } else if (pyData && pyData.blurry) {
-              if (!PlateScannerPage.cvBlurrySince) PlateScannerPage.cvBlurrySince = nowPy;
-              else if ((nowPy - PlateScannerPage.cvBlurrySince) > 1500) {
-                PlateScannerPage.cvBlurrySince = nowPy;
-                PlateScannerPage.triggerBlurryAlarm('Plate detected but blurry — use Manual Entry.');
-              }
-            } else {
-              PlateScannerPage.cvBlurrySince = 0;
-            }
-          } catch {}
-        }
-        if (handledLocal) return;
-        // Mobile / Cloud Python Serverless ANPR (/api/anpr-py on Vercel — runs YOLO+PP-OCRv4 in Python on every device!)
+      // Unified FREE Hybrid AI: Python YOLO+PP-OCRv4 (instant speed, 0 quota) + Gemini 3.5 Flash-Lite (only on blurry/hard plates)
+      const nowH = Date.now();
+      const postLogWait = PlateScannerPage.currentMode === 'auto' ? 120 : 180;
+      if (!isManualTrigger && PlateScannerPage.lastLoggedPlate && PlateScannerPage.lastLoggedMode === PlateScannerPage.currentMode && (nowH - PlateScannerPage.lastLoggedAt) < postLogWait) {
+        return;
+      }
+
+      if (!isManualTrigger) {
         const sample = PlateScannerPage.getMotionSample(video);
         if (!sample) return;
-        const elapsed = nowPy - PlateScannerPage.lastCloudCallAt;
-        if (elapsed < 80) return;
+        const elapsed = nowH - PlateScannerPage.lastCloudCallAt;
+        if (elapsed < 60) return;
         if (PlateScannerPage.lastCloudSample) {
           const diff = PlateScannerPage.computeFrameDiff(PlateScannerPage.lastCloudSample, sample);
-          if (diff < 2.2 && elapsed < 450) return;
+          // React almost immediately when a plate moves into view (diff >= 1.8)
+          if (diff < 1.8 && elapsed < 380) return;
         }
         PlateScannerPage.lastCloudSample = sample;
-        PlateScannerPage.lastCloudCallAt = nowPy;
+        PlateScannerPage.lastCloudCallAt = nowH;
+      }
+
+      // Step 1: Fast Python YOLO+PP-OCRv4 (local Gate PC 127.0.0.1:5055 if present, else Vercel /api/anpr-py)
+      let pyResult = null;
+      const isLocalPc = !Boolean(window.CAMPUSRIDE_MOBILE_MODE || window.CampusRideAndroid || /android|iphone|ipad/i.test(navigator.userAgent || ''));
+      if (isLocalPc && PlateScannerPage.localPyOnline) {
         try {
-          const vPyRes = await fetch('/api/anpr-py', {
+          const lRes = await fetch('http://127.0.0.1:5055/scan', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ imageBase64: roi.snapshotJpeg }),
-            signal: AbortSignal.timeout(8000)
+            signal: AbortSignal.timeout(1200)
           });
-          if (vPyRes.ok) {
-            const vPyData = await vPyRes.json().catch(() => ({}));
-            if (vPyData && vPyData.ok && vPyData.plate) {
-              PlateScannerPage.cvBlurrySince = 0;
-              const conf = Number(vPyData.confidence || 0);
-              if (isManualTrigger || conf >= 0.85) {
-                PlateScannerPage.candidateVotes = {};
-                await PlateScannerPage.submitPlate(vPyData.plate, { snapshot: roi.snapshotJpeg });
-              } else {
-                const prev = PlateScannerPage.candidateVotes[vPyData.plate];
-                if (!prev || (nowPy - prev.firstAt) > 1800) {
-                  PlateScannerPage.candidateVotes = { [vPyData.plate]: { count: 1, firstAt: nowPy } };
-                } else {
-                  prev.count += 1;
-                  if (prev.count >= 2) {
-                    PlateScannerPage.candidateVotes = {};
-                    await PlateScannerPage.submitPlate(vPyData.plate, { snapshot: roi.snapshotJpeg });
-                  }
-                }
-              }
-              return;
-            } else if (vPyData && vPyData.noPlate) {
-              PlateScannerPage.cvBlurrySince = 0;
-              return;
-            } else if (vPyData && vPyData.blurry) {
-              if (!PlateScannerPage.cvBlurrySince) PlateScannerPage.cvBlurrySince = nowPy;
-              else if ((nowPy - PlateScannerPage.cvBlurrySince) > 1800) {
-                PlateScannerPage.cvBlurrySince = nowPy;
-                PlateScannerPage.triggerBlurryAlarm('Plate detected but blurry — use Manual Entry.');
-              }
-              return;
-            }
-          }
-        } catch {}
-        // Fallback -> Vercel server forwards to PC's Python Scanner tunnel or Gemini
-        await PlateScannerPage.submitPlate('', {
-          isManual: false,
-          imageBase64: roi.snapshotJpeg,
-          snapshot: roi.snapshotJpeg,
-          silentOnBlurry: !isManualTrigger,
-          engine: 'python'
-        });
-        return;
-      }
-
-      // Use Gemini Vision (fast Vercel cloud API) when active, otherwise local CampusRide ONNX AI.
-      const useCloudApi = (PlateScannerPage.scannerEngine === 'gemini' && PlateScannerPage.geminiEnabled) || (PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled);
-      if (useCloudApi) {
-        if (!isManualTrigger) {
-          const nowMs = Date.now();
-          // Ultra-fast 0.18s-0.25s turnaround for immediate Entry -> Exit
-          const postLogWaitMs = PlateScannerPage.currentMode === 'auto' ? 180 : 250;
-          if (PlateScannerPage.lastLoggedPlate && PlateScannerPage.lastLoggedMode === PlateScannerPage.currentMode && (nowMs - PlateScannerPage.lastLoggedAt) < postLogWaitMs) {
-            return;
-          }
-          const sample = PlateScannerPage.getMotionSample(video);
-          if (!sample) return;
-          const elapsed = nowMs - PlateScannerPage.lastCloudCallAt;
-          if (elapsed < 100) return;
-
-          if (PlateScannerPage.lastCloudSample) {
-            const diff = PlateScannerPage.computeFrameDiff(PlateScannerPage.lastCloudSample, sample);
-            // Skip only when camera is completely static (< 2.8 diff) to avoid empty-gate 429s
-            if (diff < 2.8 && elapsed < 850) {
-              return;
-            }
-          }
-          PlateScannerPage.lastCloudSample = sample;
-          PlateScannerPage.lastCloudCallAt = nowMs;
+          if (lRes.ok) pyResult = await lRes.json().catch(() => null);
+        } catch {
+          PlateScannerPage.localPyOnline = false;
         }
-
-        PlateScannerPage.setLiveReadout('⚡ Gemini Vision reading...');
-        await PlateScannerPage.submitPlate('', {
-          isManual: false,
-          imageBase64: roi.snapshotJpeg,
-          snapshot: roi.snapshotJpeg,
-          silentOnBlurry: !isManualTrigger,
-          engine: PlateScannerPage.scannerEngine
-        });
-        return;
       }
 
-      // Browser-Native ONNX AI ANPR Engine (YOLOv9 + PP-OCRv4 — unlimited, zero API key, zero PC script)
-      const nowCv = Date.now();
-      const postLogWaitCv = PlateScannerPage.currentMode === 'auto' ? 120 : 180;
-      if (!isManualTrigger && PlateScannerPage.lastLoggedPlate && PlateScannerPage.lastLoggedMode === PlateScannerPage.currentMode && (nowCv - PlateScannerPage.lastLoggedAt) < postLogWaitCv) {
-        return;
-      }
-
-      let plate = null;
-      let conf = 0;
-      let strongPlateVisible = false;
-      let usedOnnx = false;
-
-      if (window.CampusRideONNX && typeof window.CampusRideONNX.detectAndRecognize === 'function') {
+      if (!pyResult) {
         try {
-          const onnxRes = await window.CampusRideONNX.detectAndRecognize(roi.fullCanvas, (msg) => {
-            PlateScannerPage.setLiveReadout(msg);
+          const vRes = await fetch('/api/anpr-py', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imageBase64: roi.snapshotJpeg }),
+            signal: AbortSignal.timeout(6000)
           });
-          usedOnnx = true;
-          plate = onnxRes.plate;
-          conf = Math.round((Number(onnxRes.confidence) || 0) * 100);
-          strongPlateVisible = Boolean(onnxRes.plateDetected);
-          if (onnxRes.rawText && !plate) {
-            PlateScannerPage.setLiveReadout(`👁️ Reading: ${onnxRes.rawText.slice(0, 14)}...`);
-          }
-        } catch (onnxErr) {
-          console.warn('[ONNX ANPR Fallback -> CV]', onnxErr && onnxErr.message);
-        }
+          if (vRes.ok) pyResult = await vRes.json().catch(() => null);
+        } catch {}
       }
 
-      if (!usedOnnx) {
-        const worker = await PlateScannerPage.ensureOcrWorker();
-        if (window.CampusRideCV && typeof window.CampusRideCV.detectAndRecognize === 'function') {
-          const cvRes = await window.CampusRideCV.detectAndRecognize(roi.fullCanvas, worker);
-          plate = cvRes.plate;
-          conf = cvRes.confidence || 0;
-          strongPlateVisible = Boolean(cvRes.strongPlateVisible);
-        } else {
-          const result = await worker.recognize(roi.ocrCanvas);
-          const rawText = result && result.data ? result.data.text : '';
-          conf = result && result.data ? (Number(result.data.confidence) || 0) : 0;
-          const parsed = PlateScannerPage.extractIndianPlateCandidate(rawText);
-          plate = parsed.valid ? parsed.plate : null;
-        }
-      }
-
-      // High-accuracy gate: mark NOTHING until sure!
-      // 1-frame instant submit only when very confident (>=86%), else require 2 matching frames (>=48%).
-      const minConf = usedOnnx ? 48 : 38;
-      const instantConf = usedOnnx ? 86 : 75;
-
-      if (!plate || conf < minConf) {
-        if (strongPlateVisible) {
-          if (!PlateScannerPage.cvBlurrySince) PlateScannerPage.cvBlurrySince = nowCv;
-          else if ((nowCv - PlateScannerPage.cvBlurrySince) > 2200) {
-            PlateScannerPage.cvBlurrySince = nowCv;
-            PlateScannerPage.triggerBlurryAlarm('Plate detected in box but too blurry to read. Please use Manual Entry.');
-          }
-        } else {
+      // If Python read a clear plate -> INSTANT 1-frame confirm (0 Gemini quota used!)
+      if (pyResult && pyResult.ok && pyResult.plate) {
+        const conf = Number(pyResult.confidence || 0);
+        if (conf >= 0.78 || isManualTrigger || !PlateScannerPage.geminiEnabled) {
           PlateScannerPage.cvBlurrySince = 0;
-        }
-        if (isManualTrigger) {
-          PlateScannerPage.triggerBlurryAlarm('Could not confirm plate clearly. Please verify or enter manually below.');
-        }
-        return;
-      }
-
-      PlateScannerPage.cvBlurrySince = 0;
-
-      if (isManualTrigger || conf >= instantConf) {
-        PlateScannerPage.setLiveReadout(`✅ Plate Read: ${plate}`);
-        await PlateScannerPage.submitPlate(plate, { snapshot: roi.snapshotJpeg });
-        return;
-      }
-
-      PlateScannerPage.setLiveReadout(`👁️ Verifying: ${plate}...`);
-      // Fast 2-frame exact-match consensus within 1.8s so wrong reads are never logged
-      const prev = PlateScannerPage.candidateVotes[plate];
-      if (!prev || (nowCv - prev.firstAt) > 1800) {
-        PlateScannerPage.candidateVotes = { [plate]: { count: 1, firstAt: nowCv } };
-      } else {
-        prev.count += 1;
-        if (prev.count >= 2) {
           PlateScannerPage.candidateVotes = {};
-          await PlateScannerPage.submitPlate(plate, { snapshot: roi.snapshotJpeg });
+          await PlateScannerPage.submitPlate(pyResult.plate, { snapshot: roi.snapshotJpeg });
+          return;
+        }
+        // Low-confidence Python read -> verify immediately with Gemini Vision if enabled
+      }
+
+      // Empty gate -> skip Gemini completely (keeps Gemini 100% free & fast!)
+      if (pyResult && pyResult.noPlate && !isManualTrigger) {
+        PlateScannerPage.cvBlurrySince = 0;
+        return;
+      }
+
+      // Step 2: Plate IS visible (blurry/low-confidence) or Python unavailable -> Gemini 3.5 Flash-Lite reads it accurately!
+      if (PlateScannerPage.geminiEnabled) {
+        PlateScannerPage.setLiveReadout('⚡ Confirming with Gemini Vision...');
+        await PlateScannerPage.submitPlate('', {
+          isManual: false,
+          imageBase64: roi.snapshotJpeg,
+          snapshot: roi.snapshotJpeg,
+          silentOnBlurry: !isManualTrigger,
+          engine: 'gemini'
+        });
+        return;
+      }
+
+      // Fallback if Gemini key isn't enabled and Python saw a blurry plate
+      if (pyResult && pyResult.blurry) {
+        if (!PlateScannerPage.cvBlurrySince) PlateScannerPage.cvBlurrySince = nowH;
+        else if ((nowH - PlateScannerPage.cvBlurrySince) > 1500) {
+          PlateScannerPage.cvBlurrySince = nowH;
+          PlateScannerPage.triggerBlurryAlarm('Plate detected but blurry — use Manual Entry.');
         }
       }
+      return;
     } catch (e) {
       if (isManualTrigger) PlateScannerPage.triggerBlurryAlarm(e.message);
     } finally {
@@ -827,13 +667,10 @@ class PlateScannerPage {
       PlateScannerPage.autoTimer = null;
     }
     if (!PlateScannerPage.autoScanEnabled || !PlateScannerPage.stream) return;
-    const loopDelay = (PlateScannerPage.scannerEngine === 'gemini' && PlateScannerPage.geminiEnabled)
-      ? 120
-      : (PlateScannerPage.scannerEngine === 'python' ? 120 : 180);
     PlateScannerPage.autoTimer = setTimeout(async () => {
       await PlateScannerPage.scanFrame(false);
       PlateScannerPage.scheduleAutoLoop();
-    }, loopDelay);
+    }, 40);
   }
 
   static async startCamera(deviceId = null) {
@@ -920,100 +757,32 @@ class PlateScannerPage {
     };
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
-    // Default to lightweight server-side scanning (Gemini Vision if key is set, else Vercel Python /api/anpr-py)
-    // so phones never load 18.5 MB of ONNX models into RAM unless the user explicitly taps Local AI.
-    PlateScannerPage.scannerEngine = PlateScannerPage.geminiEnabled ? 'gemini' : 'python';
+    // Unified FREE Hybrid AI (Python YOLO+PP-OCRv4 speed + Gemini Vision accuracy — zero Local AI download!)
+    PlateScannerPage.scannerEngine = 'hybrid';
     PlateScannerPage.autoScanEnabled = true;
+    PlateScannerPage.localPyOnline = false;
 
-    const updateEngineButtons = () => {
-      const gBtn = document.getElementById('plate-engine-gemini-btn');
-      const pBtn = document.getElementById('plate-engine-python-btn');
-      const oBtn = document.getElementById('plate-engine-onnx-btn');
-      const isGem = PlateScannerPage.scannerEngine === 'gemini';
-      const isPy = PlateScannerPage.scannerEngine === 'python';
-      const isOnnx = PlateScannerPage.scannerEngine === 'onnx';
-      if (gBtn) gBtn.className = `py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${isGem ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
-      if (pBtn) pBtn.className = `py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${isPy ? 'bg-amber-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
-      if (oBtn) oBtn.className = `py-2 px-2 rounded-xl font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition cursor-pointer select-none ${isOnnx ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
-      const statusEl = document.getElementById('plate-engine-status');
-      if (statusEl && PlateScannerPage.stream) {
-        const label = isGem && PlateScannerPage.geminiEnabled
-          ? 'HD Cam + Gemini Vision Ready'
-          : (isPy ? 'HD Cam + Python AI Ready' : 'HD Cam + CampusRide AI Ready');
-        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>${label}</span>`;
-      }
-    };
-    const gBtn = document.getElementById('plate-engine-gemini-btn');
-    const pBtn = document.getElementById('plate-engine-python-btn');
-    const oBtn = document.getElementById('plate-engine-onnx-btn');
-    if (gBtn) {
-      gBtn.onclick = () => {
-        if (!PlateScannerPage.geminiEnabled) {
-          window.showToast('Add GEMINI_API_KEY in Vercel Environment Variables (or Admin ANPR Settings) to enable Gemini Vision.', 'info');
-          return;
-        }
-        PlateScannerPage.scannerEngine = 'gemini';
-        PlateScannerPage.lastCloudSample = null;
-        PlateScannerPage.candidateVotes = {};
-        updateEngineButtons();
-        PlateScannerPage.scheduleAutoLoop();
-      };
-    }
-    if (pBtn) {
-      pBtn.onclick = () => {
-        PlateScannerPage.scannerEngine = 'python';
-        PlateScannerPage.lastCloudSample = null;
-        PlateScannerPage.candidateVotes = {};
-        updateEngineButtons();
-        PlateScannerPage.setLiveReadout('🐍 Python Scanner Ready (PC / Bridge)');
-        PlateScannerPage.scheduleAutoLoop();
-      };
-    }
-    if (oBtn) {
-      oBtn.onclick = () => {
-        PlateScannerPage.scannerEngine = 'onnx';
-        PlateScannerPage.candidateVotes = {};
-        updateEngineButtons();
-        if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
-          window.CampusRideONNX.ensureModelsLoaded().catch(() => {});
-        }
-        PlateScannerPage.scheduleAutoLoop();
-      };
-    }
-    updateEngineButtons();
-
-    PlateScannerPage.setLiveReadout(PlateScannerPage.scannerEngine === 'gemini' ? 'Starting Gemini Vision...' : 'Starting CampusRide AI...');
-    await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
+    // Pre-warm Vercel Python serverless container immediately so the very first plate reads fast!
+    fetch('/api/anpr-py').catch(() => {});
 
     const isLocalPc = !Boolean(window.CAMPUSRIDE_MOBILE_MODE || window.CampusRideAndroid || /android|iphone|ipad/i.test(navigator.userAgent || ''));
-    if (isLocalPc && !PlateScannerPage.geminiEnabled) {
+    if (isLocalPc) {
       fetch('http://127.0.0.1:5055/health', { signal: AbortSignal.timeout(400) })
         .then((r) => {
-          if (r && r.ok) {
-            PlateScannerPage.scannerEngine = 'python';
-            updateEngineButtons();
-            PlateScannerPage.setLiveReadout('⚡ Python AI Ready (0.17s)');
-          }
+          if (r && r.ok) PlateScannerPage.localPyOnline = true;
         })
         .catch(() => {});
     }
 
-    if (PlateScannerPage.scannerEngine === 'onnx') {
-      if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
-        window.CampusRideONNX.ensureModelsLoaded((msg) => {
-          if (PlateScannerPage.scannerEngine === 'onnx') PlateScannerPage.setLiveReadout(msg);
-        }).then(() => {
-          if (PlateScannerPage.scannerEngine === 'onnx') PlateScannerPage.setLiveReadout('AI Auto-Scan Ready');
-        }).catch(() => {
-          if (PlateScannerPage.scannerEngine === 'onnx') {
-            PlateScannerPage.setLiveReadout('Using Backup CV Scanner');
-            PlateScannerPage.ensureOcrWorker().catch(() => {});
-          }
-        });
-      } else {
-        PlateScannerPage.ensureOcrWorker().catch(() => {});
-      }
+    const statusEl = document.getElementById('plate-engine-status');
+    if (statusEl) {
+      const label = PlateScannerPage.geminiEnabled
+        ? 'Hybrid AI (Python + Gemini) Ready'
+        : 'HD Cam + Python AI Ready';
+      statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>${label}</span>`;
     }
+    PlateScannerPage.setLiveReadout('Hybrid AI Ready');
+    await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
 
     // Mode buttons
     const setMode = (mode) => {
