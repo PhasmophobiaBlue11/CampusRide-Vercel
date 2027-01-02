@@ -51,7 +51,7 @@ class PlateScannerPage {
           <button type="button" onclick="PlateScannerPage.cleanup(); window.goBack();" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition shadow-sm border border-slate-200 dark:border-slate-700 cursor-pointer select-none">
             <span class="text-base font-black">←</span> <span>Back</span>
           </button>
-          <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Number Plate Scanner</span>
+          <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Plate Scanner</span>
         </div>
 
         <!-- Mode Switcher: Auto (In/Out) | Entry | Exit -->
@@ -69,14 +69,7 @@ class PlateScannerPage {
           </div>
         </div>
 
-        <!-- Unified Hybrid AI Badge (Python Speed + Gemini Vision Accuracy — 100% Free) -->
-        <div class="cr-card px-3 py-2 bg-gradient-to-r from-emerald-500/10 via-amber-500/10 to-blue-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 font-black text-slate-800 dark:text-white">
-            <span>⚡</span><span>Hybrid AI Active</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Python + Gemini</span>
-          </div>
-          <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Free • Auto-Scan</span>
-        </div>
+        <!-- Clean Minimal Scanner Header (no technical engine text) -->
 
         <!-- High-Res Camera Card -->
         <div class="cr-card p-4 sm:p-5 space-y-3.5 text-center border border-slate-200/80 dark:border-slate-700/80">
@@ -515,8 +508,7 @@ class PlateScannerPage {
         if (/Gemini\s+(Vision|Auth)\s+Error\s*\(40[13]\)/i.test(String(err.message || ''))) {
           PlateScannerPage.geminiEnabled = false;
           const statusEl = document.getElementById('plate-engine-status');
-          if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + Python AI Ready</span>`;
-          window.showToast('Gemini key rejected (401/403) — continuing with Python AI only.', 'info');
+          if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>Scanning...</span>`;
           return null;
         }
         PlateScannerPage.showFeedback('error', { title: 'Scan Notice', detail: err.message });
@@ -634,7 +626,7 @@ class PlateScannerPage {
 
       // Step 2: Plate IS visible (blurry/low-confidence) or Python unavailable -> Gemini 3.5 Flash-Lite reads it accurately!
       if (PlateScannerPage.geminiEnabled) {
-        PlateScannerPage.setLiveReadout('⚡ Confirming with Gemini Vision...');
+        PlateScannerPage.setLiveReadout('Scanning...');
         await PlateScannerPage.submitPlate('', {
           isManual: false,
           imageBase64: roi.snapshotJpeg,
@@ -704,10 +696,7 @@ class PlateScannerPage {
       }
 
       if (statusEl) {
-        const readyLabel = (PlateScannerPage.scannerEngine === 'gemini' && PlateScannerPage.geminiEnabled)
-          ? 'HD Cam + Gemini Vision Ready'
-          : (PlateScannerPage.scannerEngine === 'python' ? 'HD Cam + Python AI Ready' : 'HD Cam + CampusRide AI Ready');
-        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>${readyLabel}</span>`;
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>Scanning...</span>`;
       }
       PlateScannerPage.scheduleAutoLoop();
     } catch (err) {
@@ -776,12 +765,9 @@ class PlateScannerPage {
 
     const statusEl = document.getElementById('plate-engine-status');
     if (statusEl) {
-      const label = PlateScannerPage.geminiEnabled
-        ? 'Hybrid AI (Python + Gemini) Ready'
-        : 'HD Cam + Python AI Ready';
-      statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>${label}</span>`;
+      statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>Scanning...</span>`;
     }
-    PlateScannerPage.setLiveReadout('Hybrid AI Ready');
+    PlateScannerPage.setLiveReadout('Scanning...');
     await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
 
     // Mode buttons
