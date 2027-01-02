@@ -455,14 +455,6 @@ class StaffHomePage {
   }
 
   static attachEvents() {
-    // Silently pre-warm CampusRide ONNX AI in background so opening Number Plate Scanner is instant (0ms "getting ready")
-    setTimeout(() => {
-      try {
-        if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function' && !window.CampusRideONNX.isReady()) {
-          window.CampusRideONNX.ensureModelsLoaded().catch(() => {});
-        }
-      } catch {}
-    }, 900);
     const btnAll = document.getElementById('dash-filter-all');
     const btnDriver = document.getElementById('dash-filter-driver');
     const btnStaff = document.getElementById('dash-filter-staff');

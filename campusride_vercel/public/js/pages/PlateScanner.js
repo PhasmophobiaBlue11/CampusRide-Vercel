@@ -828,10 +828,8 @@ class PlateScannerPage {
     }
     if (!PlateScannerPage.autoScanEnabled || !PlateScannerPage.stream) return;
     const loopDelay = (PlateScannerPage.scannerEngine === 'gemini' && PlateScannerPage.geminiEnabled)
-      ? 60
-      : ((window.CampusRideONNX && window.CampusRideONNX.isReady && window.CampusRideONNX.isReady())
-        ? 0
-        : ((PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled) ? 40 : 60));
+      ? 120
+      : (PlateScannerPage.scannerEngine === 'python' ? 120 : 180);
     PlateScannerPage.autoTimer = setTimeout(async () => {
       await PlateScannerPage.scanFrame(false);
       PlateScannerPage.scheduleAutoLoop();
@@ -849,8 +847,8 @@ class PlateScannerPage {
         audio: false,
         video: {
           ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: 'environment' } }),
-          width: { ideal: 1920 },
-          height: { ideal: 1080 }
+          width: { ideal: 1280, max: 1280 },
+          height: { ideal: 720, max: 720 }
         }
       };
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -922,9 +920,9 @@ class PlateScannerPage {
     };
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
-    // Default to fast Gemini Vision (directly on Vercel, zero Render hours) when GEMINI_API_KEY is configured;
-    // otherwise automatically fall back to local Python ALPR (if running on PC) or CampusRide ONNX AI.
-    PlateScannerPage.scannerEngine = PlateScannerPage.geminiEnabled ? 'gemini' : 'onnx';
+    // Default to lightweight server-side scanning (Gemini Vision if key is set, else Vercel Python /api/anpr-py)
+    // so phones never load 18.5 MB of ONNX models into RAM unless the user explicitly taps Local AI.
+    PlateScannerPage.scannerEngine = PlateScannerPage.geminiEnabled ? 'gemini' : 'python';
     PlateScannerPage.autoScanEnabled = true;
 
     const updateEngineButtons = () => {
@@ -1002,7 +1000,7 @@ class PlateScannerPage {
         .catch(() => {});
     }
 
-    if (PlateScannerPage.scannerEngine !== 'gemini') {
+    if (PlateScannerPage.scannerEngine === 'onnx') {
       if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
         window.CampusRideONNX.ensureModelsLoaded((msg) => {
           if (PlateScannerPage.scannerEngine === 'onnx') PlateScannerPage.setLiveReadout(msg);
