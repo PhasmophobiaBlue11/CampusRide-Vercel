@@ -515,6 +515,22 @@ class PlateScannerPage {
           if (typeof window.sounds.init === 'function') window.sounds.init();
           window.sounds.playError();
         }
+        if (/Gemini\s+(Vision|Auth)\s+Error\s*\(40[13]\)/i.test(String(err.message || '')) && PlateScannerPage.scannerEngine === 'gemini') {
+          PlateScannerPage.scannerEngine = 'onnx';
+          PlateScannerPage.geminiEnabled = false;
+          const gBtn = document.getElementById('plate-engine-gemini-btn');
+          const oBtn = document.getElementById('plate-engine-onnx-btn');
+          if (gBtn) gBtn.className = 'py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+          if (oBtn) oBtn.className = 'py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none bg-indigo-600 text-white shadow-md';
+          const statusEl = document.getElementById('plate-engine-status');
+          if (statusEl) statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + CampusRide AI Ready</span>`;
+          if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
+            window.CampusRideONNX.ensureModelsLoaded().catch(() => {});
+          }
+          PlateScannerPage.showFeedback('error', { title: 'Gemini Key Error (401/403)', detail: `${err.message} Switched to CampusRide AI so scanning continues.` });
+          window.showToast('Gemini key rejected (401/403) — switched to CampusRide AI.', 'error');
+          return null;
+        }
         PlateScannerPage.showFeedback('error', { title: 'Scan Notice', detail: err.message });
         window.showToast(err.message, 'error');
       }

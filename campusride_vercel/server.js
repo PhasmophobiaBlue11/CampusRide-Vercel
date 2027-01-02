@@ -4362,13 +4362,13 @@ async function handleRequest(req, res) {
           }
 
           // Run Gemini 3.5 Flash Lite when selected directly OR as automatic fallback if Plate Recognizer/Python Bridge is unavailable
-          geminiKey = String(geminiKey || '').replace(/^["']|["']$/g, '').trim();
+          geminiKey = String(geminiKey || '').replace(/^GEMINI_API_KEY\s*=\s*/i, '').replace(/^["']|["']$/g, '').replace(/\s+/g, '').trim();
           if (engine === 'gemini' && !geminiKey) {
             return sendError(res, 400, 'GEMINI_API_KEY is not set in Vercel Environment Variables.');
           }
           if (geminiKey && !resolvedPlateText && !plateDetectedButBlurry && (engine === 'gemini' || engine === 'python' || !apiToken || prQuotaExceeded)) {
             try {
-              const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+              const gemRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -4409,11 +4409,18 @@ async function handleRequest(req, res) {
                 }
               } else {
                 const gErr = await gemRes.text().catch(() => '');
+                let gMsg = '';
+                try {
+                  const gJson = JSON.parse(gErr);
+                  gMsg = String(gJson?.error?.message || '').slice(0, 140);
+                } catch {}
                 console.warn('[ANPR Gemini Error]', gemRes.status, gErr.slice(0, 200));
                 if (gemRes.status === 429) {
                   geminiRateLimited = true;
+                } else if (gemRes.status === 401 || gemRes.status === 403) {
+                  geminiApiErr = `Gemini Auth Error (${gemRes.status}): ${gMsg || 'Check GEMINI_API_KEY in Vercel Environment Variables (create a fresh key at aistudio.google.com/apikey).'}`;
                 } else {
-                  geminiApiErr = `Gemini Vision Error (${gemRes.status})`;
+                  geminiApiErr = `Gemini Vision Error (${gemRes.status})${gMsg ? ': ' + gMsg : ''}`;
                 }
               }
             } catch (e) {
