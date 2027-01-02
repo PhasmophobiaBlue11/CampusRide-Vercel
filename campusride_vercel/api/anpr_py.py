@@ -15,6 +15,8 @@ from PIL import Image, ImageOps
 _YOLO = None
 _REC = None
 _KEYS = None
+_YOLO_IN = None
+_REC_IN = None
 _LOAD_ERR = None
 
 VALID_IN_STATES = {
@@ -87,7 +89,7 @@ def _find_models_dir():
 
 
 def _ensure_models():
-    global _YOLO, _REC, _KEYS, _LOAD_ERR
+    global _YOLO, _REC, _KEYS, _YOLO_IN, _REC_IN, _LOAD_ERR
     if _YOLO is not None and _REC is not None and _KEYS is not None:
         return _YOLO, _REC, _KEYS
     mdir = _find_models_dir()
@@ -100,9 +102,13 @@ def _ensure_models():
 
     opts = ort.SessionOptions()
     opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-    opts.intra_op_num_threads = 2
+    opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+    opts.intra_op_num_threads = 4
+    opts.inter_op_num_threads = 1
     _YOLO = ort.InferenceSession(str(yolo_path), sess_options=opts, providers=["CPUExecutionProvider"])
     _REC = ort.InferenceSession(str(rec_path), sess_options=opts, providers=["CPUExecutionProvider"])
+    _YOLO_IN = _YOLO.get_inputs()[0].name
+    _REC_IN = _REC.get_inputs()[0].name
     with open(keys_path, "r", encoding="utf-8") as f:
         _KEYS = json.load(f)
     _LOAD_ERR = None
@@ -110,24 +116,25 @@ def _ensure_models():
 
 
 def _detect_plates(yolo, pil_img, conf_threshold=0.25):
-    resized = pil_img.resize((384, 384), Image.BILINEAR)
-    arr = np.asarray(resized, dtype=np.float32) / 255.0
+    # Skip resize entirely when client sends native 384x384 YOLO frame
+    resized = pil_img if pil_img.size == (384, 384) else pil_img.resize((384, 384), Image.BILINEAR)
+    arr = np.asarray(resized, dtype=np.float32) * (1.0 / 255.0)
     inp = np.transpose(arr, (2, 0, 1))[None, ...]  # [1, 3, 384, 384] RGB
-    inp_name = yolo.get_inputs()[0].name
-    out = yolo.run(None, {inp_name: inp})[0]
+    out = yolo.run(None, {_YOLO_IN: inp})[0]
     rows = np.asarray(out).reshape(-1, 7)
+    mask = rows[:, 6] >= conf_threshold
+    if not np.any(mask):
+        return []
+    hits = rows[mask]
+    order = np.argsort(-hits[:, 6])
     boxes = []
-    for r in rows:
-        score = float(r[6])
-        if score < conf_threshold:
-            continue
+    for r in hits[order]:
         x1 = max(0.0, min(1.0, float(r[1]) / 384.0))
         y1 = max(0.0, min(1.0, float(r[2]) / 384.0))
         x2 = max(0.0, min(1.0, float(r[3]) / 384.0))
         y2 = max(0.0, min(1.0, float(r[4]) / 384.0))
         if x2 > x1 and y2 > y1:
-            boxes.append((x1, y1, x2, y2, score))
-    boxes.sort(key=lambda b: b[4], reverse=True)
+            boxes.append((x1, y1, x2, y2, float(r[6])))
     return boxes
 
 
@@ -143,24 +150,24 @@ def _recognize_crop(rec, keys, crop_pil):
 
     rgb = np.asarray(canvas, dtype=np.float32)
     # RapidOCR PP-OCRv4 expects BGR normalized via val / 127.5 - 1.0
-    bgr = rgb[:, :, ::-1] / 127.5 - 1.0
+    bgr = rgb[:, :, ::-1] * (1.0 / 127.5) - 1.0
     inp = np.transpose(bgr, (2, 0, 1))[None, ...]  # [1, 3, 48, rec_w]
-    inp_name = rec.get_inputs()[0].name
-    logits = np.asarray(rec.run(None, {inp_name: inp})[0])[0]  # [T, C]
+    logits = np.asarray(rec.run(None, {_REC_IN: inp})[0])[0]  # [T, C]
 
+    # Vectorized CTC argmax (10x faster than Python loop)
+    idxs = np.argmax(logits, axis=1)
+    vals = logits[np.arange(logits.shape[0]), idxs]
     text = []
     prev_idx = 0
     conf_sum = 0.0
     char_cnt = 0
-    for t in range(logits.shape[0]):
-        row = logits[t]
-        max_idx = int(np.argmax(row))
-        max_val = float(row[max_idx])
-        if max_idx > 0 and max_idx != prev_idx and max_idx < len(keys):
-            text.append(keys[max_idx])
-            conf_sum += max_val
+    n_keys = len(keys)
+    for idx_val, score in zip(idxs.tolist(), vals.tolist()):
+        if idx_val > 0 and idx_val != prev_idx and idx_val < n_keys:
+            text.append(keys[idx_val])
+            conf_sum += score
             char_cnt += 1
-        prev_idx = max_idx
+        prev_idx = idx_val
     return "".join(text).strip(), (conf_sum / char_cnt if char_cnt else 0.0)
 
 

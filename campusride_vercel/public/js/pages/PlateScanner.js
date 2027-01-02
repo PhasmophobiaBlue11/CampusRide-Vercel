@@ -270,7 +270,8 @@ class PlateScannerPage {
     const cloudH = Math.max(160, Math.round(visibleSide / z));
     const cloudX = Math.round((vw - cloudW) / 2);
     const cloudY = Math.round((vh - cloudH) / 2);
-    const targetSize = 416;
+    // Exact native 384x384 YOLOv9 size so Python skips resizing completely!
+    const targetSize = 384;
     if (!PlateScannerPage._capCanvas) {
       PlateScannerPage._capCanvas = document.createElement('canvas');
       PlateScannerPage._capCanvas.width = targetSize;
@@ -278,7 +279,7 @@ class PlateScannerPage {
       PlateScannerPage._capCtx = PlateScannerPage._capCanvas.getContext('2d', { alpha: false });
     }
     PlateScannerPage._capCtx.drawImage(videoEl, cloudX, cloudY, cloudW, cloudH, 0, 0, targetSize, targetSize);
-    const snapshotJpeg = PlateScannerPage._capCanvas.toDataURL('image/jpeg', 0.72);
+    const snapshotJpeg = PlateScannerPage._capCanvas.toDataURL('image/jpeg', 0.68);
     return { ocrCanvas: PlateScannerPage._capCanvas, fullCanvas: PlateScannerPage._capCanvas, snapshotJpeg };
   }
 
@@ -540,8 +541,8 @@ class PlateScannerPage {
           }
         }
 
-        // High-confidence (>=86%) -> instant 1-frame confirm; else fast 2-frame exact match consensus
-        if (isManualTrigger || conf >= 0.86) {
+        // High-confidence (>=80%) -> instant 1-frame confirm; else fast 2-frame exact match consensus
+        if (isManualTrigger || conf >= 0.80) {
           PlateScannerPage._recentPlateMap[cleanP] = nowDone;
           PlateScannerPage.cvBlurrySince = 0;
           PlateScannerPage.candidateVotes = {};
@@ -591,7 +592,7 @@ class PlateScannerPage {
     PlateScannerPage.autoTimer = setTimeout(async () => {
       await PlateScannerPage.scanFrame(false);
       PlateScannerPage.scheduleAutoLoop();
-    }, PlateScannerPage.lastCloudSample ? 15 : 0);
+    }, 0);
   }
 
   static async startCamera(deviceId = null) {
