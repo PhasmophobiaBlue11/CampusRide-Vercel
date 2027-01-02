@@ -12,7 +12,7 @@ class PlateScannerPage {
   static cloudEnabled = false;
   static geminiEnabled = false;
   static cloudProvider = 'local';
-  static scannerEngine = 'onnx'; // Built-in CampusRide AI (YOLOv9 + PP-OCRv4 ONNX — fast, unlimited, no external API)
+  static scannerEngine = 'gemini'; // Default to Gemini Vision (fast cloud reader on Vercel) with automatic ONNX/Python fallback
   static cvBlurrySince = 0;
   static zoomLevel = 1.0;
   static torchOn = false;
@@ -65,6 +65,18 @@ class PlateScannerPage {
             </button>
             <button type="button" id="plate-mode-exit-btn" class="py-3 px-2 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${(!isAuto && !isEntry) ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30 ring-2 ring-rose-400/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}">
               <span>🔴</span><span>Exit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scanner Engine Switcher: Gemini Vision (Fast Cloud) vs CampusRide AI (Local ONNX / Python) -->
+        <div class="cr-card p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="plate-engine-gemini-btn" class="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine === 'gemini' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+              <span>⚡</span><span>Gemini Vision</span>
+            </button>
+            <button type="button" id="plate-engine-onnx-btn" class="py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${PlateScannerPage.scannerEngine !== 'gemini' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+              <span>🤖</span><span>CampusRide AI</span>
             </button>
           </div>
         </div>
@@ -618,27 +630,25 @@ class PlateScannerPage {
         return;
       }
 
-      // Always prioritize built-in CampusRide ONNX AI (YOLOv9 + PP-OCRv4 — unlimited, fast, local).
-      // Only call external cloud API when user explicitly selects cloud mode.
-      const useCloudApi = (PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled);
+      // Use Gemini Vision (fast Vercel cloud API) when active, otherwise local CampusRide ONNX AI.
+      const useCloudApi = (PlateScannerPage.scannerEngine === 'gemini' && PlateScannerPage.geminiEnabled) || (PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled);
       if (useCloudApi) {
         if (!isManualTrigger) {
           const nowMs = Date.now();
-          // Ultra-fast 0.2s-0.25s turnaround for immediate Entry -> Exit
+          // Ultra-fast 0.18s-0.25s turnaround for immediate Entry -> Exit
           const postLogWaitMs = PlateScannerPage.currentMode === 'auto' ? 180 : 250;
           if (PlateScannerPage.lastLoggedPlate && PlateScannerPage.lastLoggedMode === PlateScannerPage.currentMode && (nowMs - PlateScannerPage.lastLoggedAt) < postLogWaitMs) {
             return;
           }
           const sample = PlateScannerPage.getMotionSample(video);
           if (!sample) return;
-          const isGemini = PlateScannerPage.scannerEngine === 'gemini';
           const elapsed = nowMs - PlateScannerPage.lastCloudCallAt;
           if (elapsed < 100) return;
 
           if (PlateScannerPage.lastCloudSample) {
             const diff = PlateScannerPage.computeFrameDiff(PlateScannerPage.lastCloudSample, sample);
-            // Skip only when camera is completely static (< 3.2 diff) to avoid empty-gate 429s
-            if (diff < 3.2 && elapsed < 1200) {
+            // Skip only when camera is completely static (< 2.8 diff) to avoid empty-gate 429s
+            if (diff < 2.8 && elapsed < 850) {
               return;
             }
           }
@@ -646,9 +656,7 @@ class PlateScannerPage {
           PlateScannerPage.lastCloudCallAt = nowMs;
         }
 
-        const capBtn = document.getElementById('plate-capture-now-btn');
-        if (isManualTrigger && capBtn) { capBtn.disabled = true; capBtn.innerHTML = '<span>⏳</span><span>Reading Plate...</span>'; }
-        PlateScannerPage.setLiveReadout('☁️ Auto-reading plate...');
+        PlateScannerPage.setLiveReadout('⚡ Gemini Vision reading...');
         await PlateScannerPage.submitPlate('', {
           isManual: false,
           imageBase64: roi.snapshotJpeg,
@@ -656,7 +664,6 @@ class PlateScannerPage {
           silentOnBlurry: !isManualTrigger,
           engine: PlateScannerPage.scannerEngine
         });
-        if (isManualTrigger && capBtn) { capBtn.disabled = false; capBtn.innerHTML = '<span>📸</span><span>Scan Plate Now</span>'; }
         return;
       }
 
@@ -759,9 +766,11 @@ class PlateScannerPage {
       PlateScannerPage.autoTimer = null;
     }
     if (!PlateScannerPage.autoScanEnabled || !PlateScannerPage.stream) return;
-    const loopDelay = (window.CampusRideONNX && window.CampusRideONNX.isReady && window.CampusRideONNX.isReady())
-      ? 0
-      : ((PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled) ? 40 : 60);
+    const loopDelay = (PlateScannerPage.scannerEngine === 'gemini' && PlateScannerPage.geminiEnabled)
+      ? 60
+      : ((window.CampusRideONNX && window.CampusRideONNX.isReady && window.CampusRideONNX.isReady())
+        ? 0
+        : ((PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled) ? 40 : 60));
     PlateScannerPage.autoTimer = setTimeout(async () => {
       await PlateScannerPage.scanFrame(false);
       PlateScannerPage.scheduleAutoLoop();
@@ -799,7 +808,10 @@ class PlateScannerPage {
       }
 
       if (statusEl) {
-        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>HD Cam + CampusRide AI Ready</span>`;
+        const readyLabel = (PlateScannerPage.scannerEngine === 'gemini' && PlateScannerPage.geminiEnabled)
+          ? 'HD Cam + Gemini Vision Ready'
+          : (PlateScannerPage.scannerEngine === 'python' ? 'HD Cam + Python AI Ready' : 'HD Cam + CampusRide AI Ready');
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>${readyLabel}</span>`;
       }
       PlateScannerPage.scheduleAutoLoop();
     } catch (err) {
@@ -849,38 +861,84 @@ class PlateScannerPage {
     };
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
-    // Always prefer ultra-fast dedicated Python ALPR server (0.17s/frame) if running locally on PC,
-    // otherwise stay on our pre-warmed browser-native CampusRide ONNX AI (100% automatic, zero button click needed).
-    PlateScannerPage.scannerEngine = 'onnx';
+    // Default to fast Gemini Vision (directly on Vercel, zero Render hours) when GEMINI_API_KEY is configured;
+    // otherwise automatically fall back to local Python ALPR (if running on PC) or CampusRide ONNX AI.
+    PlateScannerPage.scannerEngine = PlateScannerPage.geminiEnabled ? 'gemini' : 'onnx';
     PlateScannerPage.autoScanEnabled = true;
-    PlateScannerPage.setLiveReadout('Starting CampusRide AI...');
+
+    const updateEngineButtons = () => {
+      const gBtn = document.getElementById('plate-engine-gemini-btn');
+      const oBtn = document.getElementById('plate-engine-onnx-btn');
+      const isGem = PlateScannerPage.scannerEngine === 'gemini';
+      if (gBtn) gBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${isGem ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+      if (oBtn) oBtn.className = `py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer select-none ${!isGem ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+      const statusEl = document.getElementById('plate-engine-status');
+      if (statusEl && PlateScannerPage.stream) {
+        const label = isGem && PlateScannerPage.geminiEnabled
+          ? 'HD Cam + Gemini Vision Ready'
+          : (PlateScannerPage.scannerEngine === 'python' ? 'HD Cam + Python AI Ready' : 'HD Cam + CampusRide AI Ready');
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>${label}</span>`;
+      }
+    };
+    const gBtn = document.getElementById('plate-engine-gemini-btn');
+    const oBtn = document.getElementById('plate-engine-onnx-btn');
+    if (gBtn) {
+      gBtn.onclick = () => {
+        if (!PlateScannerPage.geminiEnabled) {
+          window.showToast('Add GEMINI_API_KEY in Vercel Environment Variables (or Admin ANPR Settings) to enable Gemini Vision.', 'info');
+          return;
+        }
+        PlateScannerPage.scannerEngine = 'gemini';
+        PlateScannerPage.lastCloudSample = null;
+        PlateScannerPage.candidateVotes = {};
+        updateEngineButtons();
+        PlateScannerPage.scheduleAutoLoop();
+      };
+    }
+    if (oBtn) {
+      oBtn.onclick = () => {
+        PlateScannerPage.scannerEngine = 'onnx';
+        PlateScannerPage.candidateVotes = {};
+        updateEngineButtons();
+        if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
+          window.CampusRideONNX.ensureModelsLoaded().catch(() => {});
+        }
+        PlateScannerPage.scheduleAutoLoop();
+      };
+    }
+    updateEngineButtons();
+
+    PlateScannerPage.setLiveReadout(PlateScannerPage.scannerEngine === 'gemini' ? 'Starting Gemini Vision...' : 'Starting CampusRide AI...');
     await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
 
     const isLocalPc = !Boolean(window.CAMPUSRIDE_MOBILE_MODE || window.CampusRideAndroid || /android|iphone|ipad/i.test(navigator.userAgent || ''));
-    if (isLocalPc) {
+    if (isLocalPc && !PlateScannerPage.geminiEnabled) {
       fetch('http://127.0.0.1:5055/health', { signal: AbortSignal.timeout(400) })
         .then((r) => {
           if (r && r.ok) {
             PlateScannerPage.scannerEngine = 'python';
+            updateEngineButtons();
             PlateScannerPage.setLiveReadout('⚡ Python AI Ready (0.17s)');
           }
         })
         .catch(() => {});
     }
 
-    if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
-      window.CampusRideONNX.ensureModelsLoaded((msg) => {
-        if (PlateScannerPage.scannerEngine !== 'python') PlateScannerPage.setLiveReadout(msg);
-      }).then(() => {
-        if (PlateScannerPage.scannerEngine !== 'python') PlateScannerPage.setLiveReadout('AI Auto-Scan Ready');
-      }).catch(() => {
-        if (PlateScannerPage.scannerEngine !== 'python') {
-          PlateScannerPage.setLiveReadout('Using Backup CV Scanner');
-          PlateScannerPage.ensureOcrWorker().catch(() => {});
-        }
-      });
-    } else {
-      PlateScannerPage.ensureOcrWorker().catch(() => {});
+    if (PlateScannerPage.scannerEngine !== 'gemini') {
+      if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
+        window.CampusRideONNX.ensureModelsLoaded((msg) => {
+          if (PlateScannerPage.scannerEngine === 'onnx') PlateScannerPage.setLiveReadout(msg);
+        }).then(() => {
+          if (PlateScannerPage.scannerEngine === 'onnx') PlateScannerPage.setLiveReadout('AI Auto-Scan Ready');
+        }).catch(() => {
+          if (PlateScannerPage.scannerEngine === 'onnx') {
+            PlateScannerPage.setLiveReadout('Using Backup CV Scanner');
+            PlateScannerPage.ensureOcrWorker().catch(() => {});
+          }
+        });
+      } else {
+        PlateScannerPage.ensureOcrWorker().catch(() => {});
+      }
     }
 
     // Mode buttons

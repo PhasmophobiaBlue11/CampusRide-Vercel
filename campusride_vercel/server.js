@@ -4364,7 +4364,7 @@ async function handleRequest(req, res) {
           // Run Gemini 3.5 Flash Lite when selected directly OR as automatic fallback if Plate Recognizer/Python Bridge is unavailable
           geminiKey = String(geminiKey || '').replace(/^["']|["']$/g, '').trim();
           if (engine === 'gemini' && !geminiKey) {
-            return sendError(res, 400, 'GEMINI_API_KEY is not set in Render Environment Variables.');
+            return sendError(res, 400, 'GEMINI_API_KEY is not set in Vercel Environment Variables.');
           }
           if (geminiKey && !resolvedPlateText && !plateDetectedButBlurry && (engine === 'gemini' || engine === 'python' || !apiToken || prQuotaExceeded)) {
             try {
