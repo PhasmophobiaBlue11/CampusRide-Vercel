@@ -480,6 +480,14 @@
     let pageHtml = '';
     let attachCallback = null;
 
+    // Release any active camera stream before switching routes so QR <-> Plate scanners never fight over the camera
+    if (path !== '/plate-scanner' && window.PlateScannerPage && typeof window.PlateScannerPage.cleanup === 'function') {
+      try { window.PlateScannerPage.cleanup(); } catch {}
+    }
+    if (path !== '/entry-exit-scanner' && window.EntryExitScannerPage && typeof window.EntryExitScannerPage.cleanup === 'function') {
+      try { window.EntryExitScannerPage.cleanup(); } catch {}
+    }
+
     if (path === '/' || path === '') {
       if (activeApp === 'driver') {
         pageHtml = await window.DriverHomePage.render(user);
@@ -497,15 +505,7 @@
         pageHtml = await window.StaffHomePage.render(user);
         attachCallback = () => window.StaffHomePage.attachEvents(user);
       }
-    }
-    // Release any active camera stream before switching routes so QR <-> Plate scanners never fight over the camera
-    if (path !== '/plate-scanner' && window.PlateScannerPage && typeof window.PlateScannerPage.cleanup === 'function') {
-      try { window.PlateScannerPage.cleanup(); } catch {}
-    }
-    if (path !== '/entry-exit-scanner' && window.EntryExitScannerPage && typeof window.EntryExitScannerPage.cleanup === 'function') {
-      try { window.EntryExitScannerPage.cleanup(); } catch {}
-    }
-    if (path === '/admin') {
+    } else if (path === '/admin') {
       if (user.role !== 'admin') {
         window.location.hash = '#/';
         return;
