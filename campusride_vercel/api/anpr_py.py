@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
-from PIL import Image
+from PIL import Image, ImageOps
 
 # Warm-cached models across serverless invocations
 _YOLO = None
@@ -165,6 +165,11 @@ def _recognize_crop(rec, keys, crop_pil):
 
 
 def _ocr_plate_crop(rec, keys, crop_pil):
+    # Fast auto-contrast boost on the tiny plate crop (~1ms) for sharper character reading
+    try:
+        crop_pil = ImageOps.autocontrast(crop_pil, cutoff=1)
+    except Exception:
+        pass
     w, h = crop_pil.size
     if h > w * 0.42:
         t1, s1 = _recognize_crop(rec, keys, crop_pil.crop((0, 0, w, int(h * 0.54))))
@@ -230,11 +235,11 @@ class handler(BaseHTTPRequestHandler):
                 crop = pil_img.crop((cx1, cy1, cx2, cy2))
                 raw_txt, conf = _ocr_plate_crop(rec, keys, crop)
                 cand = _extract_plate(raw_txt)
-                if cand and conf >= 0.45 and conf > best_conf:
+                if cand and conf >= 0.60 and conf > best_conf:
                     best_plate = cand
                     best_conf = conf
                     # Early exit on high-confidence first box for fastest response
-                    if best_conf >= 0.72:
+                    if best_conf >= 0.78:
                         break
 
             ms = round((time.time() - t0) * 1000, 1)

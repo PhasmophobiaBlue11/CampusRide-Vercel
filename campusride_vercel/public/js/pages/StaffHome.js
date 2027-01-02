@@ -455,10 +455,9 @@ class StaffHomePage {
   }
 
   static attachEvents() {
-    // Pre-warm BOTH Python ANPR container & Node API in background (0 MB phone RAM!) so the VERY FIRST scan is instant
+    // Pre-warm Vercel Python ANPR container in background (0 MB phone RAM!) so the VERY FIRST scan is instant
     setTimeout(() => {
       try { fetch('/api/anpr-py').catch(() => {}); } catch {}
-      try { if (window.api && window.api.request) window.api.request('/api/scanner/anpr-status').catch(() => {}); } catch {}
     }, 150);
     const btnAll = document.getElementById('dash-filter-all');
     const btnDriver = document.getElementById('dash-filter-driver');
