@@ -488,7 +488,7 @@ class PlateScannerPage {
 
       // ULTRA-FAST PARALLEL RACE: fire Python + Gemini simultaneously; first valid plate WINS immediately!
       const nowH = Date.now();
-      const postLogWait = PlateScannerPage.currentMode === 'auto' ? 120 : 180;
+      const postLogWait = PlateScannerPage.currentMode === 'auto' ? 150 : 200;
       if (!isManualTrigger && PlateScannerPage.lastLoggedPlate && PlateScannerPage.lastLoggedMode === PlateScannerPage.currentMode && (nowH - PlateScannerPage.lastLoggedAt) < postLogWait) {
         return;
       }
@@ -532,7 +532,7 @@ class PlateScannerPage {
         if (!PlateScannerPage._recentPlateMap) PlateScannerPage._recentPlateMap = {};
         const sp = sk(cleanP);
         for (const [k, ts] of Object.entries(PlateScannerPage._recentPlateMap)) {
-          if ((nowDone - ts) >= 4500) continue;
+          if ((nowDone - ts) >= 400) continue;
           const skk = sk(k);
           if (sp === skk) return;
           if (sp.length === skk.length && sp.length >= 8) {

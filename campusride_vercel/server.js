@@ -4504,7 +4504,7 @@ async function handleRequest(req, res) {
           // Hard 3-second anti-double-scan guard for automatic camera reads (stops parallel Python+Gemini double-logging!)
           if (!isManual && lastLog && lastLog.timestamp) {
             const ageMs = new Date(now).getTime() - new Date(lastLog.timestamp).getTime();
-            if (ageMs >= 0 && ageMs < 3000) {
+            if (ageMs >= 0 && ageMs < 400) {
               return sendJson(res, 200, {
                 success: true,
                 duplicateIgnored: true,
@@ -4640,7 +4640,7 @@ async function handleRequest(req, res) {
             }
             return true;
           };
-          const cutoffIso = new Date(new Date(now).getTime() - 4500).toISOString();
+          const cutoffIso = new Date(new Date(now).getTime() - 400).toISOString();
           const recentLogs = await db.prepare(`
             SELECT driver_label, event_type, timestamp, qr_identifier FROM van_logs
             WHERE timestamp >= ? AND (event_type = 'entry' OR event_type = 'exit')
@@ -4670,7 +4670,7 @@ async function handleRequest(req, res) {
         // Hard 3-second anti-double-scan guard for automatic camera reads (stops parallel Python+Gemini double-logging!)
         if (!isManual && lastLog && lastLog.timestamp) {
           const ageMs = new Date(now).getTime() - new Date(lastLog.timestamp).getTime();
-          if (ageMs >= 0 && ageMs < 3000) {
+          if (ageMs >= 0 && ageMs < 400) {
             return sendJson(res, 200, {
               success: true,
               duplicateIgnored: true,
