@@ -846,20 +846,35 @@ class PlateScannerPage {
     };
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
-    // Always use our own built-in CampusRide ONNX AI engine (100% automatic, zero button click needed)
+    // Always prefer ultra-fast dedicated Python ALPR server (0.17s/frame) if running locally on PC,
+    // otherwise stay on our pre-warmed browser-native CampusRide ONNX AI (100% automatic, zero button click needed).
     PlateScannerPage.scannerEngine = 'onnx';
     PlateScannerPage.autoScanEnabled = true;
     PlateScannerPage.setLiveReadout('Starting CampusRide AI...');
     await PlateScannerPage.startCamera(PlateScannerPage.preferredCameraId);
 
+    const isLocalPc = !Boolean(window.CAMPUSRIDE_MOBILE_MODE || window.CampusRideAndroid || /android|iphone|ipad/i.test(navigator.userAgent || ''));
+    if (isLocalPc) {
+      fetch('http://127.0.0.1:5055/health', { signal: AbortSignal.timeout(400) })
+        .then((r) => {
+          if (r && r.ok) {
+            PlateScannerPage.scannerEngine = 'python';
+            PlateScannerPage.setLiveReadout('⚡ Python AI Ready (0.17s)');
+          }
+        })
+        .catch(() => {});
+    }
+
     if (window.CampusRideONNX && typeof window.CampusRideONNX.ensureModelsLoaded === 'function') {
       window.CampusRideONNX.ensureModelsLoaded((msg) => {
-        PlateScannerPage.setLiveReadout(msg);
+        if (PlateScannerPage.scannerEngine !== 'python') PlateScannerPage.setLiveReadout(msg);
       }).then(() => {
-        PlateScannerPage.setLiveReadout('AI Auto-Scan Ready');
+        if (PlateScannerPage.scannerEngine !== 'python') PlateScannerPage.setLiveReadout('AI Auto-Scan Ready');
       }).catch(() => {
-        PlateScannerPage.setLiveReadout('Using Backup CV Scanner');
-        PlateScannerPage.ensureOcrWorker().catch(() => {});
+        if (PlateScannerPage.scannerEngine !== 'python') {
+          PlateScannerPage.setLiveReadout('Using Backup CV Scanner');
+          PlateScannerPage.ensureOcrWorker().catch(() => {});
+        }
       });
     } else {
       PlateScannerPage.ensureOcrWorker().catch(() => {});
