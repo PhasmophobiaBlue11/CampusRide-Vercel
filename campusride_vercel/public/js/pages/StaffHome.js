@@ -455,6 +455,10 @@ class StaffHomePage {
   }
 
   static attachEvents() {
+    // Pre-warm Vercel Python ANPR container in background (0 MB phone RAM!) so the VERY FIRST scan is instant
+    setTimeout(() => {
+      try { fetch('/api/anpr-py').catch(() => {}); } catch {}
+    }, 300);
     const btnAll = document.getElementById('dash-filter-all');
     const btnDriver = document.getElementById('dash-filter-driver');
     const btnStaff = document.getElementById('dash-filter-staff');

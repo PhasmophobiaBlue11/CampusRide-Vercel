@@ -139,7 +139,7 @@ def _recognize_crop(rec, keys, crop_pil):
     resized_w = min(320, max(24, int(np.ceil(rec_h * (w / float(h))))))
     rec_w = min(320, max(128, int(np.ceil(resized_w / 32.0) * 32)))
     canvas = Image.new("RGB", (rec_w, rec_h), (0, 0, 0))
-    canvas.paste(crop_pil.resize((resized_w, rec_h), Image.BICUBIC), (0, 0))
+    canvas.paste(crop_pil.resize((resized_w, rec_h), Image.BILINEAR), (0, 0))
 
     rgb = np.asarray(canvas, dtype=np.float32)
     # RapidOCR PP-OCRv4 expects BGR normalized via val / 127.5 - 1.0
@@ -233,6 +233,9 @@ class handler(BaseHTTPRequestHandler):
                 if cand and conf >= 0.45 and conf > best_conf:
                     best_plate = cand
                     best_conf = conf
+                    # Early exit on high-confidence first box for fastest response
+                    if best_conf >= 0.72:
+                        break
 
             ms = round((time.time() - t0) * 1000, 1)
             if best_plate:
