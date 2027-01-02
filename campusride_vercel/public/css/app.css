@@ -1772,3 +1772,234 @@ html.dark table tbody tr:hover {
 
 
 
+
+
+/* ============================================================================
+   CONCEPT A — LINEAR / APPLE TITANIUM MINIMAL (ALL 4 APPS)
+   Matte porcelain canvas, 1px hairline borders, obsidian primary CTAs,
+   mint status pills, crisp tabular numbers, zero cluttered gradients.
+   ============================================================================ */
+
+html[data-design="titanium"] {
+  --tm-bg: #f6f7f9;
+  --tm-surface: #ffffff;
+  --tm-surface-alt: #f2f4f7;
+  --tm-border: #e4e7ec;
+  --tm-border-strong: #d0d5dd;
+  --tm-text: #0f1115;
+  --tm-text-muted: #667085;
+  --tm-cta: #111318;
+  --tm-cta-hover: #222631;
+  --tm-cta-text: #ffffff;
+  --tm-mint-bg: #e6f7ef;
+  --tm-mint-text: #0f6d43;
+  --tm-mint-dot: #10b981;
+  --tm-neutral-bg: #eceef2;
+  --tm-neutral-text: #475467;
+  --tm-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  --tm-shadow-hover: 0 6px 20px rgba(15, 23, 42, 0.07);
+}
+
+html[data-design="titanium"].dark {
+  --tm-bg: #0a0b0d;
+  --tm-surface: #121418;
+  --tm-surface-alt: #181b21;
+  --tm-border: #23272f;
+  --tm-border-strong: #313742;
+  --tm-text: #f5f7fa;
+  --tm-text-muted: #94a3b8;
+  --tm-cta: #f5f7fa;
+  --tm-cta-hover: #e2e8f0;
+  --tm-cta-text: #0a0b0d;
+  --tm-mint-bg: rgba(16, 185, 129, 0.14);
+  --tm-mint-text: #6ee7b7;
+  --tm-mint-dot: #10b981;
+  --tm-neutral-bg: #1e222a;
+  --tm-neutral-text: #cbd5e1;
+  --tm-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --tm-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Pure matte canvas — hide decorative glow orbs */
+html[data-design="titanium"] body {
+  background: var(--tm-bg) !important;
+  color: var(--tm-text) !important;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+html[data-design="titanium"] .ambient-bg,
+html[data-design="titanium"] .ambient-bg .orb {
+  display: none !important;
+}
+
+/* Crisp hairline header */
+html[data-design="titanium"] .cr-header {
+  background: var(--tm-surface) !important;
+  border-bottom: 1px solid var(--tm-border) !important;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.02) !important;
+  backdrop-filter: none !important;
+}
+
+/* Elevated minimal cards & hero surfaces */
+html[data-design="titanium"] .cr-card,
+html[data-design="titanium"] .cr-glass-hero,
+html[data-design="titanium"] .cr-glass-stat {
+  background: var(--tm-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--tm-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--tm-shadow) !important;
+  backdrop-filter: none !important;
+  color: var(--tm-text) !important;
+}
+html[data-design="titanium"] .cr-glass-hero::before,
+html[data-design="titanium"] .cr-glass-hero::after,
+html[data-design="titanium"] .cr-card::before {
+  display: none !important;
+  content: none !important;
+}
+html[data-design="titanium"] a.cr-card:hover,
+html[data-design="titanium"] button.cr-card:hover {
+  border-color: var(--tm-border-strong) !important;
+  box-shadow: var(--tm-shadow-hover) !important;
+  transform: translateY(-1px);
+}
+
+/* Tabular bold counters inside stat cards */
+html[data-design="titanium"] .cr-glass-stat,
+html[data-design="titanium"] .cr-glass-hero .text-2xl,
+html[data-design="titanium"] .cr-glass-hero .text-3xl,
+html[data-design="titanium"] .cr-glass-hero .text-4xl {
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.02em;
+}
+
+/* Primary CTA -> Obsidian Black (inverted crisp white in dark mode) */
+html[data-design="titanium"] .cr-cta-emerald,
+html[data-design="titanium"] .cr-btn-primary {
+  background: var(--tm-cta) !important;
+  background-image: none !important;
+  color: var(--tm-cta-text) !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(17, 19, 24, 0.14) !important;
+}
+html[data-design="titanium"] .cr-cta-emerald:hover,
+html[data-design="titanium"] .cr-btn-primary:hover {
+  background: var(--tm-cta-hover) !important;
+  filter: none !important;
+}
+html[data-design="titanium"] .cr-cta-emerald *,
+html[data-design="titanium"] .cr-btn-primary * {
+  color: var(--tm-cta-text) !important;
+}
+html[data-design="titanium"] .cr-cta-emerald .w-12,
+html[data-design="titanium"] .cr-cta-emerald .w-11 {
+  background: rgba(128, 128, 128, 0.16) !important;
+}
+
+/* Secondary CTAs -> Clean matte white hairline buttons with bold jet-black text */
+html[data-design="titanium"] .cr-cta-amber,
+html[data-design="titanium"] .cr-cta-blue,
+html[data-design="titanium"] .cr-cta-purple,
+html[data-design="titanium"] .cr-btn-secondary {
+  background: var(--tm-surface) !important;
+  background-image: none !important;
+  color: var(--tm-text) !important;
+  border: 1px solid var(--tm-border-strong) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--tm-shadow) !important;
+}
+html[data-design="titanium"] .cr-cta-amber:hover,
+html[data-design="titanium"] .cr-cta-blue:hover,
+html[data-design="titanium"] .cr-cta-purple:hover,
+html[data-design="titanium"] .cr-btn-secondary:hover {
+  background: var(--tm-surface-alt) !important;
+  border-color: var(--tm-text) !important;
+}
+html[data-design="titanium"] .cr-cta-amber *,
+html[data-design="titanium"] .cr-cta-blue *,
+html[data-design="titanium"] .cr-cta-purple * {
+  color: var(--tm-text) !important;
+}
+html[data-design="titanium"] .cr-cta-amber .w-12,
+html[data-design="titanium"] .cr-cta-blue .w-12,
+html[data-design="titanium"] .cr-cta-purple .w-12,
+html[data-design="titanium"] .cr-cta-amber .w-11,
+html[data-design="titanium"] .cr-cta-blue .w-11,
+html[data-design="titanium"] .cr-cta-purple .w-11 {
+  background: var(--tm-surface-alt) !important;
+  border: 1px solid var(--tm-border) !important;
+}
+
+/* Minimal icon badges */
+html[data-design="titanium"] .cr-icon-badge {
+  background: var(--tm-surface-alt) !important;
+  background-image: none !important;
+  border: 1px solid var(--tm-border) !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+
+/* Mint & neutral status pills */
+html[data-design="titanium"] .cr-pill-emerald,
+html[data-design="titanium"] .cr-badge-active,
+html[data-design="titanium"] .cr-badge-entry {
+  background: var(--tm-mint-bg) !important;
+  color: var(--tm-mint-text) !important;
+  border: 1px solid rgba(16, 185, 129, 0.22) !important;
+  font-weight: 700 !important;
+}
+html[data-design="titanium"] .cr-pill-blue,
+html[data-design="titanium"] .cr-pill-amber,
+html[data-design="titanium"] .cr-pill-purple,
+html[data-design="titanium"] .cr-badge-exit,
+html[data-design="titanium"] .cr-badge-pending {
+  background: var(--tm-neutral-bg) !important;
+  color: var(--tm-neutral-text) !important;
+  border: 1px solid var(--tm-border) !important;
+  font-weight: 700 !important;
+}
+
+/* Clean inputs & selects */
+html[data-design="titanium"] .cr-input {
+  background: var(--tm-surface) !important;
+  border: 1px solid var(--tm-border-strong) !important;
+  color: var(--tm-text) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+html[data-design="titanium"] .cr-input:focus {
+  border-color: var(--tm-text) !important;
+  box-shadow: 0 0 0 3px rgba(17, 19, 24, 0.08) !important;
+  outline: none !important;
+}
+
+/* Crisp mobile bottom navigation bar */
+html[data-design="titanium"] .cr-mobile-bottom-nav {
+  background: var(--tm-surface) !important;
+  border-top: 1px solid var(--tm-border) !important;
+  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.04) !important;
+  backdrop-filter: none !important;
+}
+html[data-design="titanium"] .cr-mobile-bottom-nav a.active,
+html[data-design="titanium"] .cr-mobile-bottom-nav button.active {
+  color: var(--tm-text) !important;
+}
+
+/* Clean tables (Recent Gate Activity / Admin logs) */
+html[data-design="titanium"] table thead tr {
+  background: var(--tm-surface-alt) !important;
+  border-bottom: 1px solid var(--tm-border) !important;
+}
+html[data-design="titanium"] table tbody tr {
+  border-bottom: 1px solid var(--tm-border) !important;
+}
+html[data-design="titanium"] table tbody tr:hover {
+  background: var(--tm-surface-alt) !important;
+}
+
+/* Subtle HUD frame on scanner page */
+html[data-design="titanium"] .cr-hud-frame {
+  border: 1px solid var(--tm-border-strong) !important;
+  box-shadow: var(--tm-shadow-hover) !important;
+}
