@@ -352,24 +352,26 @@ class PlateScannerPage {
   }
 
   static triggerBlurryAlarm(reasonMsg, forceRing = false) {
-    if (PlateScannerPage.alarmEnabled || forceRing) {
-      try {
-        if (window.sounds) {
-          if (typeof window.sounds.init === 'function') window.sounds.init();
-          if (typeof window.sounds.playSkipAlarm === 'function') {
-            window.sounds.playSkipAlarm(4500);
-          } else if (typeof window.sounds.playError === 'function') {
-            window.sounds.playError();
-          }
+    // When Alarm is OFF, stay 100% silent and NEVER redirect/scroll/focus Manual Entry!
+    if (!PlateScannerPage.alarmEnabled && !forceRing) return;
+    try {
+      if (window.sounds) {
+        if (typeof window.sounds.init === 'function') window.sounds.init();
+        if (typeof window.sounds.playSkipAlarm === 'function') {
+          window.sounds.playSkipAlarm(4500);
+        } else if (typeof window.sounds.playError === 'function') {
+          window.sounds.playError();
         }
-      } catch {}
-    }
+      }
+    } catch {}
     PlateScannerPage.showFeedback('blurry', {
-      title: 'Blurry / Unreadable Plate — Use Manual Entry',
-      detail: reasonMsg || 'Number plate was detected but could not be read clearly. Please type it below.'
+      title: 'Blurry / Unreadable Plate',
+      detail: reasonMsg || 'Hold steady or enter manually if needed.'
     });
-    const manualInput = document.getElementById('plate-manual-input');
-    if (manualInput) manualInput.focus();
+    if (forceRing) {
+      const manualInput = document.getElementById('plate-manual-input');
+      if (manualInput) manualInput.focus();
+    }
   }
 
   static showFeedback(kind, data) {
@@ -660,7 +662,7 @@ class PlateScannerPage {
 
       // Browser-Native ONNX AI ANPR Engine (YOLOv9 + PP-OCRv4 — unlimited, zero API key, zero PC script)
       const nowCv = Date.now();
-      const postLogWaitCv = PlateScannerPage.currentMode === 'auto' ? 150 : 200;
+      const postLogWaitCv = PlateScannerPage.currentMode === 'auto' ? 120 : 180;
       if (!isManualTrigger && PlateScannerPage.lastLoggedPlate && PlateScannerPage.lastLoggedMode === PlateScannerPage.currentMode && (nowCv - PlateScannerPage.lastLoggedAt) < postLogWaitCv) {
         return;
       }
@@ -703,9 +705,10 @@ class PlateScannerPage {
         }
       }
 
-      // Validated Indian plate regex -> instant 1-frame submit for 0.2-0.5s speed!
-      const minConf = usedOnnx ? 18 : 15;
-      const instantConf = usedOnnx ? 22 : 25;
+      // High-accuracy gate: mark NOTHING until sure!
+      // 1-frame instant submit only when very confident (>=86%), else require 2 matching frames (>=48%).
+      const minConf = usedOnnx ? 48 : 38;
+      const instantConf = usedOnnx ? 86 : 75;
 
       if (!plate || conf < minConf) {
         if (strongPlateVisible) {
@@ -732,10 +735,10 @@ class PlateScannerPage {
       }
 
       PlateScannerPage.setLiveReadout(`👁️ Verifying: ${plate}...`);
-      // Fast 2-frame consensus within 2.5s for medium-confidence reads
+      // Fast 2-frame exact-match consensus within 1.8s so wrong reads are never logged
       const prev = PlateScannerPage.candidateVotes[plate];
-      if (!prev || (nowCv - prev.firstAt) > 2500) {
-        PlateScannerPage.candidateVotes[plate] = { count: 1, firstAt: nowCv };
+      if (!prev || (nowCv - prev.firstAt) > 1800) {
+        PlateScannerPage.candidateVotes = { [plate]: { count: 1, firstAt: nowCv } };
       } else {
         prev.count += 1;
         if (prev.count >= 2) {
@@ -757,8 +760,8 @@ class PlateScannerPage {
     }
     if (!PlateScannerPage.autoScanEnabled || !PlateScannerPage.stream) return;
     const loopDelay = (window.CampusRideONNX && window.CampusRideONNX.isReady && window.CampusRideONNX.isReady())
-      ? 16
-      : ((PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled) ? 60 : 80);
+      ? 0
+      : ((PlateScannerPage.scannerEngine === 'cloud' && PlateScannerPage.cloudEnabled) ? 40 : 60);
     PlateScannerPage.autoTimer = setTimeout(async () => {
       await PlateScannerPage.scanFrame(false);
       PlateScannerPage.scheduleAutoLoop();
