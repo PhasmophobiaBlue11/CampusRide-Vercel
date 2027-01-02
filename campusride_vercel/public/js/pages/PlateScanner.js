@@ -496,10 +496,11 @@ class PlateScannerPage {
         const sample = PlateScannerPage.getMotionSample(video);
         if (!sample) return;
         const elapsed = nowH - PlateScannerPage.lastCloudCallAt;
-        if (elapsed < 50) return;
+        // Fire the VERY FIRST frame immediately (0ms wait!) — only throttle subsequent static frames
         if (PlateScannerPage.lastCloudSample) {
+          if (elapsed < 40) return;
           const diff = PlateScannerPage.computeFrameDiff(PlateScannerPage.lastCloudSample, sample);
-          if (diff < 1.5 && elapsed < 320) return;
+          if (diff < 1.3 && elapsed < 260) return;
         }
         PlateScannerPage.lastCloudSample = sample;
         PlateScannerPage.lastCloudCallAt = nowH;
@@ -614,7 +615,7 @@ class PlateScannerPage {
     PlateScannerPage.autoTimer = setTimeout(async () => {
       await PlateScannerPage.scanFrame(false);
       PlateScannerPage.scheduleAutoLoop();
-    }, 15);
+    }, PlateScannerPage.lastCloudSample ? 15 : 0);
   }
 
   static async startCamera(deviceId = null) {

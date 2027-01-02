@@ -1,6 +1,6 @@
 // CampusRide — Single Page Application (SPA) Master Controller & Router
 (function() {
-  // Initialize Theme: Concept A — Linear / Apple Titanium Minimal (Bright Porcelain default, Obsidian Dark optional)
+  // Initialize Theme from role-aware defaults (Grok 4-Role Glass System, Dark Mode Default)
   const bootPath = (window.location.pathname || '').toLowerCase();
   const bootRole = window.CAMPUSRIDE_LOCKED_ROLE ||
                    (bootPath.includes('/staff') ? 'staff' :
@@ -13,11 +13,10 @@
                      bootRole === 'driver' ? 'sunset' :
                      bootRole === 'admin' ? 'royal' :
                      (localStorage.getItem('campusride-theme') || 'ocean');
-  const savedDark = localStorage.getItem('campusride-titanium-dark') === 'true';
+  const savedDark = localStorage.getItem('campusride-dark-v2') !== 'false';
 
   document.documentElement.setAttribute('data-theme', savedTheme);
   document.documentElement.setAttribute('data-role', bootRole || 'hub');
-  document.documentElement.setAttribute('data-design', 'titanium');
   if (savedDark) {
     document.documentElement.classList.add('dark');
   } else {
